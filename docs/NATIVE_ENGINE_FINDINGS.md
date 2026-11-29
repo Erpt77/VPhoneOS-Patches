@@ -44,7 +44,7 @@ It checks the corresponding bit(s) in `sAssetRomVersionMask`. `MyApp.getDownload
 
 with an architecture suffix of `32` or `64`.
 
-The valid supplied base APK and ABI split do not contain any `androidfs_*.7z` guest image assets (the base APK contains `assets/locales.7z` only). The app also contains a ROM download service using the Google Play Asset Pack API. This is consistent with guest images being delivered separately rather than bundled in the APK backup, but the complete runtime asset-pack catalogue was not available for inspection.
+The valid supplied base APK and ABI split do not contain any `androidfs_*.7z` guest image assets (the base APK contains `assets/locales.7z` only). The app also contains a ROM download service using the Google Play Asset Pack API. `RomDownloadService.getAssetPackName()` constructs pack IDs in the form `androidfs_<romId>_32` or `androidfs_<romId>_64`; `downloadRomChecked()` registers a listener and calls `AssetPackManager.fetch()`, while `getRomAssetPath()` resolves the installed pack location. This is direct evidence that the normal Android guest image path is asset-pack based. The complete remote asset-pack catalogue was not available for inspection.
 
 ### Consequence for Android 16/17
 
