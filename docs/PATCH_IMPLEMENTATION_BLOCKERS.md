@@ -4,11 +4,11 @@ This repository now uses the official Morphe Gradle plugin and project layout co
 
 ## What must be resolved before bytecode edits
 
-1. Obtain a reliable, decompilable copy of the complete installed VPhoneOS 5.2.6 split APK set.
-2. Decompile all nine DEX files and map the exact ROM-selection, ROM-import, guest-start, architecture-selection, and promotion-display methods.
-3. Determine whether a requested feature is app UI/configuration or requires changes to the native guest engine/kernel.
-4. Add narrowly scoped fingerprints for the exact 5.2.6 package/version and test fingerprint uniqueness.
-5. Build with the Morphe template's `./gradlew buildAndroid` workflow and apply the resulting MPP to a disposable test copy.
+1. Obtain a reliable, fully decompilable copy of the complete installed VPhoneOS 5.2.6 split APK set. The base APK is readable; the separate 63 MB APK upload has ZIP read errors.
+2. Finish DEX decompilation and inspect method bodies/signatures for `RomManager.checkIs64bit`, `checkBackupFileIs64bit`, `extractRom`, `cloneRom`, `RomVersionReqManager.isStartAllowed`, `SettingRomActivity.popSelectRomDialog`, and the instance start/import paths.
+3. Determine whether each requested feature is app UI/configuration or requires changes to the native guest engine/kernel.
+4. Add narrowly scoped fingerprints for package `com.yoyo.snake.rush`, version `5.2.6` (version code 6956), and test fingerprint uniqueness.
+5. Complete the Gradle wrapper files, build with the Morphe template's `./gradlew buildAndroid` workflow, and apply the resulting MPP to a disposable test copy.
 6. Verify behavior on a test device before advertising compatibility.
 
 ## Explicit non-goals
