@@ -1,21 +1,22 @@
 # Roadmap
 
 ## Phase 0 — reproducible baseline
-- [x] Record package ID, version code/name, and base/ABI split SHA-256 hashes.
+- [x] Record package ID, version code/name, and base/ABI split SHA-256 hashes for VPhoneOS 5.2.6.
 - [ ] Record signing-certificate digest.
 - [x] Add initial Morphe Gradle plugin, version catalog, and patch module build configuration on `dev`.
 - [ ] Add the Gradle wrapper launcher/JAR and verify `buildAndroid`.
 - [ ] Create and test a VPhoneOS 5.2.6 patch fingerprint with fail-closed compatibility.
+- [ ] Recover a clean complete APK set for an older release if a specific UI patch target proves easier to validate there.
 
 ## Phase 1 — guest OS capability map
 - [x] Trace app-side ROM asset lookup, architecture flags, and guest-start version gate.
 - [x] Document the high-level bundled-image registration/extraction call path.
+- [x] Record the vendor-published Android 15/12/10/7 and Mixed-mode matrix.
 - [ ] Re-open the exact native library and verify `registerInfo` / `notifyExtractRom` behavior.
 - [ ] Map the full guest image manifest and asset-pack download/install flow.
 - [ ] Identify the virtualization engine's complete guest image contract.
 - [ ] Verify Android 15 guest boot and ARM32/ARM64 application execution on-device.
-- [ ] Investigate Android 16 guest image and engine compatibility.
-- [ ] Investigate Android 17 guest image and engine compatibility.
+- [ ] Investigate Android 16/17 only if vendor assets or a later official release expose them.
 - [ ] Add future versions only when image + engine + ABI tests pass.
 
 ## Phase 2 — custom ROM import
