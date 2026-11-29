@@ -24,6 +24,7 @@ The `dev` branch contains initial configuration aligned with the official [Morph
 See:
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
+- [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
 - [Implementation blockers](docs/PATCH_IMPLEMENTATION_BLOCKERS.md)
 - [Roadmap](docs/ROADMAP.md)
 
