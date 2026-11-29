@@ -9,8 +9,10 @@
 
 ## Phase 1 — guest OS capability map
 - [x] Trace app-side ROM asset lookup, architecture flags, and guest-start version gate.
+- [x] Document the high-level bundled-image registration/extraction call path.
+- [ ] Re-open the exact native library and verify `registerInfo` / `notifyExtractRom` behavior.
 - [ ] Map the full guest image manifest and asset-pack download/install flow.
-- [ ] Identify the virtualization engine's guest image contract.
+- [ ] Identify the virtualization engine's complete guest image contract.
 - [ ] Verify Android 15 guest boot and ARM32/ARM64 application execution on-device.
 - [ ] Investigate Android 16 guest image and engine compatibility.
 - [ ] Investigate Android 17 guest image and engine compatibility.
