@@ -25,6 +25,8 @@ See:
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
+- [Guest capability and ROM-selection trace](docs/GUEST_CAPABILITY_TRACE.md)
+- [Native engine findings](docs/NATIVE_ENGINE_FINDINGS.md)
 - [Implementation blockers](docs/PATCH_IMPLEMENTATION_BLOCKERS.md)
 - [Roadmap](docs/ROADMAP.md)
 
@@ -34,7 +36,7 @@ See:
 |---|---|
 | APK fingerprint and package/version identification | Initial inventory done; signing certificate still needed |
 | Android 16/17 guest OS integration | Research only |
-| Per-OS ARM32/ARM64 capability validation | Research only |
+| Per-OS ARM32/ARM64 capability validation | Host probes and native ROM metadata checks traced; guest validation pending |
 | External ROM import and validation | Research only |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
 | Non-essential ad/promo UI cleanup | Not implemented |
