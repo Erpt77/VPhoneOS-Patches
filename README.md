@@ -6,10 +6,16 @@ Independent experimental patches and compatibility research for VPhoneOS. This p
 
 ## Goals
 
-- Investigate support for Android 16, Android 17, and later guest OS releases when compatible system images and virtualization support exist.
+- Investigate whether Android 16/17 could be supported by future VPhoneOS releases when compatible guest images and engine support exist.
 - Verify ARM32 and ARM64 guest/application support independently for every guest OS. Host APK libraries are not proof of guest ABI support.
 - Design a safe local custom-ROM import workflow, initially evaluating LineageOS 22.2 (Android 15).
 - Improve the app experience by removing non-essential, non-rewarded promotional clutter where technically and legally appropriate. This project will not bypass VIP/subscription entitlements, rewarded-ad requirements, or other access controls.
+
+## Official guest OS support found
+
+The vendor's current guide lists Android 15, 12, 10, and 7. Android 15/12/10 offer 64-bit or Mixed app architecture; Android 7 offers 32-bit, Mixed, or 64-bit. Mixed is the documented option for compatible 32-bit and 64-bit apps. Premium requirements apply to several choices. See [the official support matrix](docs/OFFICIAL_GUEST_SUPPORT_MATRIX.md).
+
+Android 16/17 are not listed as guest OS options in the official guide reviewed on 2026-11-29. Do not add fake selector entries or force capability flags.
 
 ## Important limitations
 
@@ -25,6 +31,7 @@ See:
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
+- [Official guest OS support matrix](docs/OFFICIAL_GUEST_SUPPORT_MATRIX.md)
 - [Guest capability and ROM-selection trace](docs/GUEST_CAPABILITY_TRACE.md)
 - [Native engine findings](docs/NATIVE_ENGINE_FINDINGS.md)
 - [Guest image registration and extraction](docs/GUEST_IMAGE_REGISTRATION.md)
@@ -35,12 +42,12 @@ See:
 
 | Module | Status |
 |---|---|
-| APK fingerprint and package/version identification | Initial inventory done; signing certificate still needed |
-| Android 16/17 guest OS integration | Research only |
-| Per-OS ARM32/ARM64 capability validation | Host probes and native ROM metadata checks traced; guest validation pending |
-| External ROM import and validation | Research only |
+| APK fingerprint and package/version identification | Initial 5.2.6 inventory done; signing certificate still needed |
+| Android 16/17 guest OS integration | Not documented as supported by vendor; requires future image/engine support |
+| Per-OS ARM32/ARM64 capability validation | Vendor documents Mixed mode for listed OS versions; device/app tests pending |
+| External ROM import and validation | Research only; no generic importer found |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
-| Non-essential ad/promo UI cleanup | Not implemented |
+| Non-essential ad/promo UI cleanup | Not implemented; gating must remain intact |
 | Morphe .mpp bundle and CI release | Not implemented |
 
 ## Safety and integrity
@@ -53,4 +60,4 @@ See:
 
 ## Contributing
 
-Please include the exact VPhoneOS version, APK fingerprint, guest OS image details, ABI, device/host architecture, and reproducible test results. Mark untested functionality as experimental.
+Please include the exact VPhoneOS version, APK fingerprint, guest OS image details, ABI, host architecture, and reproducible test results. Mark untested functionality as experimental.
