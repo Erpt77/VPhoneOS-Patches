@@ -13,9 +13,11 @@
 
 The valid supplied split set is the host-side arm64-v8a split, but its 33 native libraries include both ELF32/ARM and ELF64/AArch64 binaries. In particular, `libuserkernel.so` is ELF32/ARM and `libuserkernel64.so` is ELF64/AArch64. The split also contains separate 32-bit/64-bit loader, translator, and emulation library names.
 
-The native `libVPhoneGaGaLib.so` exports JNI methods named `VPhoneGaGaLibHelper.is32BitSupported`, `is64Bit`, and `is64BitSupported`, as well as `RomManager.checkIs64bit` and `checkBackupFileIs64bit`. This is strong evidence that VPhoneOS 5.2.6 includes both 32-bit and 64-bit execution components and exposes app-level capability checks.
+The native `libVPhoneGaGaLib.so` exports JNI methods named `VPhoneGaGaLibHelper.is32BitSupported`, `is64Bit`, and `is64BitSupported`, as well as `RomManager.checkIs64bit` and `checkBackupFileIs64bit`. The arm64 native library's `is64Bit()` JNI method returns true because this build is 64-bit. Its `is32BitSupported()` and `is64BitSupported()` methods check for `/system/lib/libc.so` and `/system/lib64/libc.so` on the **host Android environment**. These are not per-guest capability checks.
 
-However, it does not prove that every Android guest image/version can run both ABIs. The capability-check implementations/call sites and each guest image's ABI metadata still need tracing.
+Separately, native `RomManager.checkIs64bit` inspects the selected ROM and returns 0 for recognized 32-bit, 1 for recognized 64-bit, or -1 when unknown. The app's ROM asset catalogue is assembled from `androidfs_..._32.7z` / `_64.7z` assets and a native-provided availability mask. See `docs/GUEST_CAPABILITY_TRACE.md` and `docs/NATIVE_ENGINE_FINDINGS.md`.
+
+The packaged user-kernel components show that both ELF32/ARM and ELF64/AArch64 code are present, but guest support must still be validated for each image/version.
 
 ## Initial DEX reconnaissance
 
