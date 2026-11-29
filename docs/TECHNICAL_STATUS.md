@@ -9,7 +9,17 @@
 - Valid ABI split: `split_config.arm64_v8a.apk`, containing 33 arm64-v8a native libraries.
 - The base APK contains no native libraries; inspect it together with its ABI split.
 
-## What the inventory does and does not establish
+## Official guest OS support (current vendor guide)
+
+The vendor's guide reviewed on 2026-11-29 lists Android 15, 12, 10, and 7:
+- Android 15, 12, and 10: 64-bit or Mixed app architecture.
+- Android 7: 32-bit, Mixed, or 64-bit app architecture.
+- Mixed is the vendor's option for compatible 32-bit and 64-bit apps.
+- Premium is required for Android 15/12/10 and Android 7 64-bit-only, according to the guide.
+
+Android 16 and Android 17 are not listed as guest-system choices in that guide. This is vendor documentation, not an independent runtime test. See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
+
+## What the APK inventory does and does not establish
 
 The valid supplied split set is the host-side arm64-v8a split, but its 33 native libraries include both ELF32/ARM and ELF64/AArch64 binaries. In particular, `libuserkernel.so` is ELF32/ARM and `libuserkernel64.so` is ELF64/AArch64. The split also contains separate 32-bit/64-bit loader, translator, and emulation library names.
 
@@ -17,7 +27,7 @@ The native `libVPhoneGaGaLib.so` exports JNI methods named `VPhoneGaGaLibHelper.
 
 Separately, native `RomManager.checkIs64bit` inspects the selected ROM and returns 0 for recognized 32-bit, 1 for recognized 64-bit, or -1 when unknown. The app's ROM asset catalogue is assembled from `androidfs_..._32.7z` / `_64.7z` assets and a native-provided availability mask. See `docs/GUEST_CAPABILITY_TRACE.md` and `docs/NATIVE_ENGINE_FINDINGS.md`.
 
-The packaged user-kernel components show that both ELF32/ARM and ELF64/AArch64 code are present, but guest support must still be validated for each image/version.
+The packaged user-kernel components show that both ELF32/ARM and ELF64/AArch64 code are present, but guest support still must be validated for each image/version/device combination.
 
 ## Guest image registration and extraction
 
@@ -27,12 +37,7 @@ The native function bodies and exact archive contract are not currently re-verif
 
 ## Initial DEX reconnaissance
 
-The readable base APK's DEX string pools include app-side classes and symbols for:
-
-- ROM management: `RomManager`, `RomVersionReqManager`, `RomDownloadService`, and `SettingRomActivity`.
-- Instance/engine management: `VPhoneManager`, `VPhoneInstance`, and their callbacks/binders.
-- Advertising and access UI: `ADHelper`, `TTADHelper`, `GDTAdHelper`, `IAdCallback`, and `popVipRequiredDialog`.
-- ROM/engine error symbols including download, extraction, kernel-load, and ARM64-not-supported messages.
+The readable base APK's DEX string pools include app-side classes and symbols for ROM management, instance/engine management, advertising UI, and ROM/engine errors. See [DEX_STATIC_FINDINGS.md](DEX_STATIC_FINDINGS.md) for the recorded method names and artifact hashes.
 
 String-pool hits do not reveal complete method bodies or prove what a particular code path does. No patch fingerprint should be written until those methods are decompiled and analyzed.
 
@@ -48,15 +53,7 @@ String-pool hits do not reveal complete method bodies or prove what a particular
 
 ## Custom ROM import requirements
 
-A future importer should:
-
-- Use Android's document picker and accept only explicitly supported archive/image formats.
-- Inspect archive contents without extracting untrusted paths (reject path traversal, symlinks, oversized entries, malformed metadata, and decompression bombs).
-- Verify checksums when supplied and show the source and detected ROM build.
-- Detect architecture, Android API level, partition scheme, boot image/kernel requirements, and required vendor components where possible.
-- Keep imported files in app-private storage and preserve the original.
-- Refuse installation unless the VPhoneOS engine's documented image contract is satisfied.
-- Provide a rollback/backup path and never touch the host device's boot/system partitions.
+A future importer should inspect archives safely, reject path traversal and oversized/malformed entries, detect API level/architecture/partition/boot requirements, preserve the original file, use app-private storage, and refuse installation unless the engine's actual image contract is met. It must never touch host-device boot/system partitions.
 
 LineageOS 22.2 (Android 15) is an evaluation target only. A normal device-targeted LineageOS package is not automatically compatible with VPhoneOS's virtual hardware.
 
