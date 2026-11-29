@@ -11,9 +11,11 @@
 
 ## What the inventory does and does not establish
 
-The valid supplied split set contains only the host-side arm64-v8a native split. This does not prove that virtual guest Android systems can run either ARM32 or ARM64 applications.
+The valid supplied split set is the host-side arm64-v8a split, but its 33 native libraries include both ELF32/ARM and ELF64/AArch64 binaries. In particular, `libuserkernel.so` is ELF32/ARM and `libuserkernel64.so` is ELF64/AArch64. The split also contains separate 32-bit/64-bit loader, translator, and emulation library names.
 
-A separate uploaded APK advertises ARM32 and ARM64 native-library paths, including translator/user-kernel library names, but its ZIP entries cannot be reliably read in this environment. Those paths are unverified leads, not confirmed binaries.
+The native `libVPhoneGaGaLib.so` exports JNI methods named `VPhoneGaGaLibHelper.is32BitSupported`, `is64Bit`, and `is64BitSupported`, as well as `RomManager.checkIs64bit` and `checkBackupFileIs64bit`. This is strong evidence that VPhoneOS 5.2.6 includes both 32-bit and 64-bit execution components and exposes app-level capability checks.
+
+However, it does not prove that every Android guest image/version can run both ABIs. The capability-check implementations/call sites and each guest image's ABI metadata still need tracing.
 
 ## Initial DEX reconnaissance
 
