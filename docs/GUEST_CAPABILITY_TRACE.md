@@ -38,9 +38,9 @@ For each known identifier, it tests a bit in `sAssetRomVersionMask` to decide wh
 
 Consequences:
 
-- The list of ROM identifiers is embedded in this APK build.
+- The list of ROM identifiers is embedded in this APK build. Asset-pack IDs are also constructed from the ROM identifier and architecture suffix.
 - Actual availability is also supplied by the native engine's asset-version mask.
-- The URL endpoint supplies the actual downloadable asset.
+- The URL endpoint supplies a download/update URL, while `RomDownloadService.getAssetPackName()` builds Google Play asset-pack IDs `androidfs_<romId>_32` or `androidfs_<romId>_64`. The service calls `AssetPackManager.getPackLocation()` and `fetch()` to obtain the selected pack.
 - Adding Android 16 or 17 to a display list alone would not create a valid image, add a bit to the engine mask, or make the server host a compatible image.
 - The numeric identifiers have not been mapped to Android release names in this analysis; do not assume they are Android API levels.
 
