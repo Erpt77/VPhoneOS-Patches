@@ -27,6 +27,7 @@ See:
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
 - [Guest capability and ROM-selection trace](docs/GUEST_CAPABILITY_TRACE.md)
 - [Native engine findings](docs/NATIVE_ENGINE_FINDINGS.md)
+- [Guest image registration and extraction](docs/GUEST_IMAGE_REGISTRATION.md)
 - [Implementation blockers](docs/PATCH_IMPLEMENTATION_BLOCKERS.md)
 - [Roadmap](docs/ROADMAP.md)
 
