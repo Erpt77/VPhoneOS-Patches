@@ -45,7 +45,19 @@ DEX string-pool inspection of the nine DEX files found VPhoneOS app classes incl
 
 Other observed strings include `popVipRequiredDialog`, `DO_REQUEST_VIP_FEATURES`, `ENGINE_ERROR_DOWNLOAD_ROM_FAIL`, `ENGINE_ERROR_EXTRACT_ROM_FAIL`, `ENGINE_ERROR_LOAD_KERNEL_FAIL`, `ENGINE_ERROR_NOT_SUPPORT_ARM64`, and ROM download/import callback names.
 
-These are reconnaissance leads, not verified patch fingerprints. The DEX files have not yet been fully decompiled into method bodies. A real patch still requires method/register analysis and exact fingerprint tests against the target APK. No rewarded-ad, VIP, or paid entitlement gates are to be bypassed.
+### Method names confirmed in DEX method tables
+
+The DEX method-id tables also expose these method names:
+
+- `RomManager`: `backupRom`, `backupRomInternal`, `checkBackupFile`, `checkBackupFileIs64bit`, `checkIs64bit`, `cloneRom`, `extractRom`, `nativeBackupRom`, `nativeCloneRom`, `upgradeToSharedPartition`.
+- `RomVersionReqManager`: `applyAndPersist`, `applyFromNative`, `getRequiredVersionCode`, `getStoredVersion`, `isStartAllowed`, `update`.
+- `RomDownloadHelper` / `RomDownloadService`: `checkRomUpdates`, `downloadRom`, `downloadRomChecked`, `getRomAssetPath`, `showConfirmationDialog`.
+- `VPhoneManager`: `createInstance`, `startInstance`, `stopInstance`, `getInstanceConfig`, `importFile`, `importFiles`, `importApk`, `flushBootImage`.
+- `SettingRomActivity`: `popSelectRomDialog`, `popMissingAndroidRomDialog`, `popRequireVIPDialog`, `createInstance`, `createSnapshotInstance`.
+
+These method names make the ROM-management and guest-instance paths concrete reverse-engineering targets. They do not establish the methods' full behavior or safe modification points.
+
+These are reconnaissance leads, not verified patch fingerprints. The DEX files have not yet been fully decompiled into method bodies, and overload signatures, register layouts, and control flow still need inspection. A real patch requires exact method fingerprints and tests against the target APK. No rewarded-ad, VIP, or paid entitlement gates are to be bypassed.
 
 ## Current conclusion
 
