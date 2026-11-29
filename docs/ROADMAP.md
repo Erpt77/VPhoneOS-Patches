@@ -8,9 +8,10 @@
 - [ ] Create and test a VPhoneOS 5.2.6 patch fingerprint with fail-closed compatibility.
 
 ## Phase 1 — guest OS capability map
-- [ ] Map guest image manifest format and image download/install flow.
+- [x] Trace app-side ROM asset lookup, architecture flags, and guest-start version gate.
+- [ ] Map the full guest image manifest and asset-pack download/install flow.
 - [ ] Identify the virtualization engine's guest image contract.
-- [ ] Verify Android 15 guest boot and ARM32/ARM64 application execution.
+- [ ] Verify Android 15 guest boot and ARM32/ARM64 application execution on-device.
 - [ ] Investigate Android 16 guest image and engine compatibility.
 - [ ] Investigate Android 17 guest image and engine compatibility.
 - [ ] Add future versions only when image + engine + ABI tests pass.
