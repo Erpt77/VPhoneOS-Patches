@@ -2,12 +2,12 @@
 
 Independent experimental patches and compatibility research for VPhoneOS. This project is not affiliated with or endorsed by VPhoneOS or Morphe.
 
-**Current status: research scaffold only — no installable .mpp bundle has been built or device-tested.**
+**Current status: Morphe Gradle scaffolding and static APK reconnaissance are in place; no functional patch or installable .mpp bundle has been built or device-tested.**
 
 ## Goals
 
 - Investigate support for Android 16, Android 17, and later guest OS releases when compatible system images and virtualization support exist.
-- Verify ARM32 and ARM64 guest/application support independently for every guest OS. A library being present in the host APK is not proof that a guest image supports that ABI.
+- Verify ARM32 and ARM64 guest/application support independently for every guest OS. Host APK libraries are not proof of guest ABI support.
 - Design a safe local custom-ROM import workflow, initially evaluating LineageOS 22.2 (Android 15).
 - Improve the app experience by removing non-essential, non-rewarded promotional clutter where technically and legally appropriate. This project will not bypass VIP/subscription entitlements, rewarded-ad requirements, or other access controls.
 
@@ -19,13 +19,19 @@ Custom ROM import is an investigation target, not a claim of current support. RO
 
 ## Development
 
-This repository is being aligned with the official [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template). A distributable bundle is produced by that template's Gradle `buildAndroid` task after patch source and metadata are implemented.
+The `dev` branch contains initial configuration aligned with the official [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template): the Morphe Gradle plugin, version catalog, patch build configuration, and extension shrinker rules. The upstream workflow uses `./gradlew buildAndroid` to produce an MPP after the required source and build-wrapper files are present. The current repository is not yet verified to build.
+
+See:
+- [APK static findings](docs/DEX_STATIC_FINDINGS.md)
+- [Technical status](docs/TECHNICAL_STATUS.md)
+- [Implementation blockers](docs/PATCH_IMPLEMENTATION_BLOCKERS.md)
+- [Roadmap](docs/ROADMAP.md)
 
 ## Planned modules
 
 | Module | Status |
 |---|---|
-| APK fingerprint and package/version identification | In progress |
+| APK fingerprint and package/version identification | Initial inventory done; signing certificate still needed |
 | Android 16/17 guest OS integration | Research only |
 | Per-OS ARM32/ARM64 capability validation | Research only |
 | External ROM import and validation | Research only |
