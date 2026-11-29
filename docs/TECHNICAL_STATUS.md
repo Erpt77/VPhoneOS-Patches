@@ -19,6 +19,12 @@ Separately, native `RomManager.checkIs64bit` inspects the selected ROM and retur
 
 The packaged user-kernel components show that both ELF32/ARM and ELF64/AArch64 code are present, but guest support must still be validated for each image/version.
 
+## Guest image registration and extraction
+
+The DEX call-graph investigation traced the high-level bundled-image flow through asset-pack resolution, `RomManager.extractRom(ExtractRomCallback)`, native `registerInfo(...)`, extraction work, and completion notification. This is documented in [Guest image registration](GUEST_IMAGE_REGISTRATION.md).
+
+The native function bodies and exact archive contract are not currently re-verified. The earlier analysis recorded candidate symbol addresses for `registerInfo` and `notifyExtractRom`, but those addresses are build-specific navigation hints, not stable patch offsets. The original APK/split files are not present in the current working container, so no responsible claim can be made here about archive headers, partition names, boot images, or native argument semantics. Those details remain blockers for a custom-ROM importer.
+
 ## Initial DEX reconnaissance
 
 The readable base APK's DEX string pools include app-side classes and symbols for:
@@ -32,12 +38,13 @@ String-pool hits do not reveal complete method bodies or prove what a particular
 
 ## Required reverse-engineering work
 
-1. Record signing-certificate digest and hashes for every installed split.
-2. Fully decompile all nine DEX files and map guest image discovery, download, import, install, boot, and ABI selection.
-3. Determine whether guest images are downloaded separately and identify their manifests and integrity checks.
-4. Trace guest kernel/userspace ABI configuration for every offered OS version.
-5. Locate ad-related UI entry points and distinguish ordinary promotional placements from rewarded-ad gates and subscription entitlements.
-6. Build a version-specific Morphe patch only after stable fingerprints and safe hook points are verified.
+1. Re-open the exact supplied APK/split and record signing-certificate digest and hashes for every installed split.
+2. Verify the native `registerInfo` and `notifyExtractRom` function bodies against the exact library hash.
+3. Fully decompile all nine DEX files and map guest image discovery, download, import, install, boot, and ABI selection.
+4. Determine whether guest images are downloaded separately and identify their manifests and integrity checks.
+5. Trace guest kernel/userspace ABI configuration for every offered OS version.
+6. Locate ad-related UI entry points and distinguish ordinary promotional placements from rewarded-ad gates and subscription entitlements.
+7. Build a version-specific Morphe patch only after stable fingerprints and safe hook points are verified.
 
 ## Custom ROM import requirements
 
@@ -55,4 +62,4 @@ LineageOS 22.2 (Android 15) is an evaluation target only. A normal device-target
 
 ## Patch status
 
-The repository now contains initial Morphe Gradle configuration on the `dev` branch. No DEX/native method has been modified. No .mpp has been generated. No guest OS or ROM has been boot-tested.
+The repository contains initial Morphe Gradle configuration and static research on the `dev` branch. No DEX/native method has been modified. No .mpp has been generated. No guest OS or ROM has been boot-tested.
