@@ -55,6 +55,17 @@ The DEX method-id tables also expose these method names:
 - `VPhoneManager`: `createInstance`, `startInstance`, `stopInstance`, `getInstanceConfig`, `importFile`, `importFiles`, `importApk`, `flushBootImage`.
 - `SettingRomActivity`: `popSelectRomDialog`, `popMissingAndroidRomDialog`, `popRequireVIPDialog`, `createInstance`, `createSnapshotInstance`.
 
+Method signatures recovered from the DEX method-id tables include:
+
+- `RomManager.checkIs64bit(String): int`
+- `RomManager.checkBackupFileIs64bit(String, String, int): int`
+- `RomManager.checkBackupFile(String): int`
+- `RomManager.cloneRom(int, long, boolean, CloneRomCallback): void`
+- `RomManager.extractRom(ExtractRomCallback): void`
+- `RomVersionReqManager.isStartAllowed(int): boolean`
+
+Class-data inspection shows `checkIs64bit`, `checkBackupFileIs64bit`, `checkBackupFile`, and the `nativeBackupRom`, `nativeCleanupFileSystem`, and `nativeCloneRom` entry points are declared native (no DEX code body). This is an important boundary: the core backup/clone/ABI-checking work crosses into native code, so a Kotlin/DEX-only Morphe patch cannot add missing engine functionality. It may be possible to adjust app-side selection or validation logic, but only after callers and the native contract are understood.
+
 These method names make the ROM-management and guest-instance paths concrete reverse-engineering targets. They do not establish the methods' full behavior or safe modification points.
 
 These are reconnaissance leads, not verified patch fingerprints. The DEX files have not yet been fully decompiled into method bodies, and overload signatures, register layouts, and control flow still need inspection. A real patch requires exact method fingerprints and tests against the target APK. No rewarded-ad, VIP, or paid entitlement gates are to be bypassed.
