@@ -1,9 +1,11 @@
 # Roadmap
 
 ## Phase 0 — reproducible baseline
-- [ ] Record package ID, version code/name, certificate digest, and split hashes.
-- [ ] Confirm Morphe patch template build and patch metadata.
-- [ ] Create a VPhoneOS 5.2.6 fingerprint with fail-closed compatibility.
+- [x] Record package ID, version code/name, and base/ABI split SHA-256 hashes.
+- [ ] Record signing-certificate digest.
+- [x] Add initial Morphe Gradle plugin, version catalog, and patch module build configuration on `dev`.
+- [ ] Add the Gradle wrapper launcher/JAR and verify `buildAndroid`.
+- [ ] Create and test a VPhoneOS 5.2.6 patch fingerprint with fail-closed compatibility.
 
 ## Phase 1 — guest OS capability map
 - [ ] Map guest image manifest format and image download/install flow.
