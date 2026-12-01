@@ -60,4 +60,4 @@ LineageOS 22.2 (Android 15) is an evaluation target only. A normal device-target
 
 ## Patch status
 
-The repository contains the Morphe patch and a static APK fingerprint verifier on `dev`. The latest `buildAndroid` run [#46569447450](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569447450) is being used to validate the conditional promo-rule filter. The prior broad loader short-circuit has been replaced with a narrower filter. No native method, VIP entitlement, rewarded-ad requirement, guest OS, or ROM has been modified. The bundle still requires on-device installation and behavior testing.
+The repository contains the Morphe patch, upstream Gradle wrapper, and static APK fingerprint/rule verifier on `dev`. The `./gradlew --no-daemon buildAndroid` workflow passed on [run #46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071). The conditional promo-rule filter is built into the MPP. No native method, VIP entitlement, rewarded-ad requirement, guest OS, or ROM has been modified. The bundle still requires on-device installation and behavior testing.
