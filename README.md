@@ -2,7 +2,7 @@
 
 Independent experimental patches and compatibility research for VPhoneOS. This project is not affiliated with or endorsed by VPhoneOS or Morphe.
 
-**Current status: an initial version-pinned soft-promotion patch is committed on `dev`; its Morphe build is running. It is not yet an installable or device-tested release.**
+**Current status: the version-pinned soft-promotion patch now builds successfully into a `.mpp` bundle in GitHub Actions. Device/runtime verification is still pending.**
 
 ## Goals
 
@@ -25,7 +25,7 @@ Custom ROM import is an investigation target, not a claim of current support. RO
 
 ## Development
 
-The `dev` branch contains Morphe build configuration and the first patch source, `RemoveNonEssentialPromotions.kt`. It targets the soft-promotion feed in VPhoneOS 5.2.6 only. The patch is intended to suppress non-rewarded promotional content; it does not modify rewarded-ad, VIP, purchase, or guest-access checks. GitHub Actions is validating the patch build; device behavior is not yet tested.
+The `dev` branch contains Morphe build configuration and the first patch source, `RemoveNonEssentialPromotions.kt`. It targets the soft-promotion feed in VPhoneOS 5.2.6 only. The patch is intended to suppress non-rewarded promotional content; it does not modify rewarded-ad, VIP, purchase, or guest-access checks. GitHub Actions successfully built the `.mpp` bundle (run [#46566294388](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46566294388)); device behavior is not yet tested.
 
 See:
 - [Latest APK re-analysis](docs/REANALYSIS_2026-11-30.md)
@@ -49,7 +49,7 @@ See:
 | External ROM import and validation | Research only; no generic importer found |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
 | Non-essential ad/promo UI cleanup | Initial soft-promotion feed patch source committed; build/runtime verification pending |
-| Morphe .mpp bundle and CI release | CI build pending; no tested release yet |
+| Morphe .mpp bundle and CI release | `.mpp` generated successfully in CI; no device-tested release yet |
 
 ## Safety and integrity
 
