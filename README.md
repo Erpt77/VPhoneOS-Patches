@@ -2,7 +2,7 @@
 
 Independent experimental patches and compatibility research for VPhoneOS. This project is not affiliated with or endorsed by VPhoneOS or Morphe.
 
-**Current status: Morphe Gradle scaffolding and static APK reconnaissance are in place; no functional patch or installable .mpp bundle has been built or device-tested.**
+**Current status: an initial version-pinned soft-promotion patch is committed on `dev`; its Morphe build is running. It is not yet an installable or device-tested release.**
 
 ## Goals
 
@@ -25,9 +25,10 @@ Custom ROM import is an investigation target, not a claim of current support. RO
 
 ## Development
 
-The `dev` branch contains initial configuration aligned with the official [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template): the Morphe Gradle plugin, version catalog, patch build configuration, and extension shrinker rules. The upstream workflow uses `./gradlew buildAndroid` to produce an MPP after the required source and build-wrapper files are present. The current repository is not yet verified to build.
+The `dev` branch contains Morphe build configuration and the first patch source, `RemoveNonEssentialPromotions.kt`. It targets the soft-promotion feed in VPhoneOS 5.2.6 only. The patch is intended to suppress non-rewarded promotional content; it does not modify rewarded-ad, VIP, purchase, or guest-access checks. GitHub Actions is validating the patch build; device behavior is not yet tested.
 
 See:
+- [Latest APK re-analysis](docs/REANALYSIS_2026-11-30.md)
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
@@ -47,8 +48,8 @@ See:
 | Per-OS ARM32/ARM64 capability validation | Vendor documents Mixed mode for listed OS versions; device/app tests pending |
 | External ROM import and validation | Research only; no generic importer found |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
-| Non-essential ad/promo UI cleanup | Not implemented; gating must remain intact |
-| Morphe .mpp bundle and CI release | Not implemented |
+| Non-essential ad/promo UI cleanup | Initial soft-promotion feed patch source committed; build/runtime verification pending |
+| Morphe .mpp bundle and CI release | CI build pending; no tested release yet |
 
 ## Safety and integrity
 
