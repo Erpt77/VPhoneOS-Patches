@@ -2,6 +2,7 @@ package dev.erpt77.vphoneos.patches
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.ApkFileType
@@ -157,7 +158,7 @@ val removeNonEssentialPromotions = patch(
                 invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
                 :after_vip_$label
             """.trimIndent()
-            method.addInstructions(index, filterPromotions)
+            method.addInstructionsWithLabels(index, filterPromotions)
         }
 
         // These are fire-and-forget presentation methods. Their callers
