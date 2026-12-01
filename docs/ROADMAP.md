@@ -31,7 +31,8 @@
 ## Phase 3 — app UX
 - [x] Map the soft-promotion rule list and its channel-specific IDs.
 - [x] Identify VIA, app-market, and VIP upsell rule IDs separately from retained shortcuts and entitlement checks.
-- [x] Implement a narrow rule filter in the patch source; on-device behavior verification remains open.
+- [x] Trace three fire-and-forget launch/splash ad display methods separately from the HomePageActivity ad callback path.
+- [x] Implement narrow promo-rule filtering and non-rewarded launch/splash display suppression; on-device behavior verification remains open.
 
 ## Phase 4 — release
 - [x] Add a local static APK fingerprint/register-layout verifier; runtime patch tests remain open.
