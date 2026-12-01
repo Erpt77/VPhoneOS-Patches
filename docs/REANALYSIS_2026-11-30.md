@@ -54,10 +54,10 @@ DEX class-data inspection located `com.vphonegaga.titan.module.ads.AdsModule` in
 | `update` | `()V` | Checks network availability and starts a download of the remote `ads.xml` configuration |
 | `dealWithNewAdsXml` | `()V` | Parses downloaded ad XML, compares versions/hashes, and downloads soft-ad images |
 | `notifyAdsDataLoaded` | `(Ljava/lang/String;Landroid/util/SparseArray;)V` | Iterates registered `IAdsDataCallback` listeners and calls `onAdsDataReady(String)` |
-| `onAdsDataLoaded` | `(Landroid/util/SparseArray;)V` | Declared native/abstract at the DEX boundary |
+| `onAdsDataLoaded` | `(Landroid/util/SparseArray;)V` | Declared native at the DEX boundary |
 | `registerListener` | `(LIAdsDataCallback;)V` | Registers callback listeners |
 
-The `startWork` and `update` method bodies were inspected at the DEX instruction level. This identifies a real app-side subsystem for dynamic promotional content, but does **not** yet establish which UI placements are strictly non-essential or whether every consumer is promotional-only. A patch must trace the callback consumers and preserve rewarded-ad flows, VIP checks, purchase state, and all guest-start/download entitlements. No patch should simply falsify ad-completion callbacks or change access-control decisions.
+The `startWork` and `update` method bodies were inspected at the DEX instruction level. A cross-DEX call-site scan found `startWork` invoked by `StartActivity.onStartActivityEvent` and `VPhoneInstance.start`; `update` is invoked by `AdsModule$3.run`, which is scheduled by `startWork`. This supports a narrow candidate hook at `startWork`, but callback consumers and on-device side effects still need testing. The patch source now returns immediately from this method. It does not modify rewarded-ad helpers, VIP checks, purchase state, or guest-start/download entitlements. It does not fake ad-completion callbacks.
 
 ## Android version profile versus guest OS support
 
@@ -71,10 +71,10 @@ The inspected app-side/native method inventory still shows backup/clone/extract 
 
 ## Next safe implementation work
 
-1. Trace all callers and callback consumers of `AdsModule.startWork`, `update`, `notifyAdsDataLoaded`, and the ad-rule classes.
-2. Separate non-essential promotional UI from rewarded-ad callbacks and all VIP/purchase/guest-access logic.
-3. Build a fail-closed Morphe fingerprint for the narrowest confirmed presentation-only method; pin it to package `com.yoyo.snake.rush`, version `5.2.6`.
-4. Verify patch API usage against the actual Morphe template and test fingerprint uniqueness against the full nine-DEX APK.
+1. Test the new Morphe fingerprint against the full nine-DEX APK and verify it matches exactly one method.
+2. Build the `.mpp` in CI, then apply it to a disposable copy of the original APKS bundle.
+3. Test app launch, home UI, guest creation/start/stop, and confirm that rewarded-ad and VIP flows are unchanged.
+4. If the UI remains stable, expand promo removal only to separately fingerprinted non-essential placements.
 5. Keep Android 16/17 guest-image support and generic custom-ROM import blocked until image and native engine contracts are independently verified.
 
 No VPhoneOS APK, guest ROM image, VIP entitlement, or rewarded-ad gate has been modified or bypassed by this analysis.
