@@ -18,6 +18,14 @@ TARGET_NAME = "getSoftAdsRuleInfoArrayOrDefault"
 FILTER_CLASS = "Lcom/common/utils/LocalUtils;"
 FILTER_NAME = "localeLanguageIsZh"
 PROMO_IDS = (9, 11, 14)
+DISPLAY_AD_TARGETS = (
+    ("Lcom/vphonegaga/titan/ads/ADHelper;", "showLauncherAd", ("Landroid/app/Activity;",),
+     "Lcom/vphonegaga/titan/ads/MobileAdsHelper;->showInterstitialAd(Landroid/app/Activity;Ljava/lang/String;)V"),
+    ("Lcom/vphonegaga/titan/ads/ADHelper;", "showSplashAd", ("Landroid/app/Activity;", "Landroid/view/ViewGroup;"),
+     "Lcom/vphonegaga/titan/ads/MobileAdsHelper;->showInterstitialAd(Landroid/app/Activity;Ljava/lang/String;)V"),
+    ("Lcom/vphonegaga/titan/ads/ADHelper;", "showStartAd", ("Landroid/app/Activity;", "Landroid/view/ViewGroup;"),
+     "Lcom/vphonegaga/titan/ads/MobileAdsHelper;->showSplashAd(Landroid/app/Activity;Landroid/view/ViewGroup;Ljava/lang/String;)V"),
+)
 
 
 def uleb(data: bytes, pos: int) -> tuple[int, int]:
@@ -176,8 +184,10 @@ def verify(apks_path: Path) -> dict:
         if len(dex_entries) != 9:
             raise ValueError(f"Expected nine base DEX files; found {len(dex_entries)}")
         definitions = []
+        all_dexes = []
         for dex_name in dex_entries:
             dex = DexFile(base.read(dex_name), dex_name)
+            all_dexes.append(dex)
             for class_desc, method_idx, flags, code_off, kind in dex.definitions:
                 desc = dex.method_descriptor(method_idx)
                 if class_desc == TARGET_CLASS and desc.startswith(f"{TARGET_CLASS}->{TARGET_NAME}("):
@@ -207,6 +217,28 @@ def verify(apks_path: Path) -> dict:
             raise ValueError(f"Expected three return-object paths; found {len(returns)}")
         if any(reg != 2 for _, reg in returns):
             raise ValueError(f"Unexpected return register(s): {returns}")
+
+        display_ad_results = []
+        for class_desc, name, params, expected_call in DISPLAY_AD_TARGETS:
+            expected_desc = f"{class_desc}->{name}({''.join(params)})V"
+            matches = []
+            for candidate_dex in all_dexes:
+                for defined_class, defined_idx, _, defined_code, _ in candidate_dex.definitions:
+                    if defined_class == class_desc and candidate_dex.method_descriptor(defined_idx) == expected_desc:
+                        matches.append((candidate_dex, defined_code))
+            if len(matches) != 1 or not matches[0][1]:
+                raise ValueError(f"Expected exactly one coded display method {expected_desc}; found {len(matches)}")
+            candidate_dex, candidate_code = matches[0]
+            _, _, candidate_units = candidate_dex.code_info(candidate_code)
+            found_calls = []
+            for offset, op, inst in candidate_dex.instructions(candidate_units):
+                if op in (*range(0x6e,0x73), *range(0x74,0x79)):
+                    if candidate_dex.method_descriptor(inst[1]) == expected_call:
+                        found_calls.append(offset)
+            if len(found_calls) != 1:
+                raise ValueError(f"Expected one display-only ad SDK call in {expected_desc}; found {len(found_calls)}")
+            display_ad_results.append({"method": expected_desc, "sdk_display_call_offsets": found_calls})
+
         return {
             "package": meta["package"],
             "version": meta["version_name"],
@@ -222,7 +254,9 @@ def verify(apks_path: Path) -> dict:
             "id_14_titles_by_channel": promo_titles_by_channel,
             "id_14_filter_rule": "remove only when title is exactly VIP or 会员; preserve 我的 profile shortcut",
             "preserved_shortcut_ids": [10, 12, 13, 15, 16],
-            "status": "PASS (static fingerprint, register-layout, and bundled ad-rule checks only)",
+            "non_rewarded_display_methods": display_ad_results,
+            "rewarded_callback_path": "HomePageActivity / TTADHelper / IAdCallback is not a patch target",
+            "status": "PASS (static fingerprint, register-layout, bundled ad-rule, and display-method checks only)",
         }
 
 
