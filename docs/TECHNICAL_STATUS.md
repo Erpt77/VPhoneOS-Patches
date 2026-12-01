@@ -33,11 +33,11 @@ The packaged user-kernel components show that both ELF32/ARM and ELF64/AArch64 c
 
 The DEX call-graph investigation traced the high-level bundled-image flow through asset-pack resolution, `RomManager.extractRom(ExtractRomCallback)`, native `registerInfo(...)`, extraction work, and completion notification. This is documented in [Guest image registration](GUEST_IMAGE_REGISTRATION.md).
 
-The native function bodies and exact archive contract are not currently re-verified. The earlier analysis recorded candidate symbol addresses for `registerInfo` and `notifyExtractRom`, but those addresses are build-specific navigation hints, not stable patch offsets. The original APK/split files are not present in the current working container, so no responsible claim can be made here about archive headers, partition names, boot images, or native argument semantics. Those details remain blockers for a custom-ROM importer.
+The native function bodies and exact archive contract are not currently re-verified. The earlier analysis recorded candidate symbol addresses for `registerInfo` and `notifyExtractRom`, but those addresses are build-specific navigation hints, not stable patch offsets. The reattached split APK set has now been re-opened and inspected; the separate `com.vphoneos.titan_arm64_5.2.6.apk` file is not a readable APK/ZIP in this session. No responsible claim can yet be made about archive headers, partition names, boot images, or native argument semantics. Those details remain blockers for a custom-ROM importer.
 
 ## Initial DEX reconnaissance
 
-The readable base APK's DEX string pools include app-side classes and symbols for ROM management, instance/engine management, advertising UI, and ROM/engine errors. See [DEX_STATIC_FINDINGS.md](DEX_STATIC_FINDINGS.md) for the recorded method names and artifact hashes.
+The readable base APK's DEX files have now been inspected at class-data and instruction level for the soft-promotion subsystem. `AdsModule.startWork()V` starts the `VPhoneInstance.requestAdsData(IAdsDataCallback)` feed and schedules the async task that calls `AdsModule.update()V`. A version-pinned Morphe patch source now short-circuits this feed. It is intended to remove soft promotions only; runtime behavior and the absence of collateral UI effects still require testing. See [the re-analysis report](REANALYSIS_2026-11-30.md).
 
 String-pool hits do not reveal complete method bodies or prove what a particular code path does. No patch fingerprint should be written until those methods are decompiled and analyzed.
 
@@ -59,4 +59,4 @@ LineageOS 22.2 (Android 15) is an evaluation target only. A normal device-target
 
 ## Patch status
 
-The repository contains initial Morphe Gradle configuration and static research on the `dev` branch. No DEX/native method has been modified. No .mpp has been generated. No guest OS or ROM has been boot-tested.
+The repository contains initial Morphe Gradle configuration and static research on the `dev` branch. An initial DEX patch source has been committed on `dev` to short-circuit the soft-promotion feed in VPhoneOS 5.2.6 (package `com.yoyo.snake.rush`, version code 6956). The Morphe build is pending; no installable `.mpp` or device-tested result is available yet. No native method, VIP entitlement, rewarded-ad requirement, guest OS, or ROM has been modified or tested.
