@@ -29,6 +29,7 @@ The `dev` branch contains a version-pinned Morphe patch for VPhoneOS 5.2.6. It f
 
 See:
 - [Latest APK re-analysis](docs/REANALYSIS_2026-11-30.md)
+- [Android 16/17 and custom ROM feasibility](docs/ANDROID_16_17_AND_CUSTOM_ROM.md)
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
@@ -43,7 +44,7 @@ See:
 
 | Module | Status |
 |---|---|
-| APK fingerprint and package/version identification | Initial 5.2.6 inventory done; signing certificate still needed |
+| APK fingerprint and package/version identification | 5.2.6 package/version, split hashes, and signer certificate recorded |
 | Android 16/17 guest OS integration | Not documented as supported by vendor; requires future image/engine support |
 | Per-OS ARM32/ARM64 capability validation | Vendor documents Mixed mode for listed OS versions; device/app tests pending |
 | External ROM import and validation | Research only; no generic importer found |
