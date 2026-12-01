@@ -33,7 +33,7 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 | ARM32 + ARM64 guest apps | Vendor documents Mixed mode for supported systems; host split contents alone do not prove per-guest support | Must test per OS/device |
 | External custom ROM import | No general-purpose ROM importer found; backup restore is VPhoneOS-specific | Requires native image contract and likely engine work |
 | LineageOS 22.2 / Android 15 | No proof that standard device-targeted builds match VPhoneOS virtual hardware | Evaluation only |
-| Remove non-essential promotional clutter | Exact soft-promotion rule selection method and bundled rule IDs inspected; narrow filter builds in CI | Source implemented; device verification pending |
+| Remove non-essential promotional clutter | Soft-promotion rule selection and three fire-and-forget launch/splash ad display methods inspected; narrow filters build in CI | Source implemented; device verification pending |
 | Remove rewarded-ad or Premium gates | These are access/entitlement checks | Explicitly out of scope |
 
 ## Explicit non-goals
