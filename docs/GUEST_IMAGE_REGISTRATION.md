@@ -2,7 +2,7 @@
 
 ## Scope
 
-This is the next-stage analysis of the VPhoneOS 5.2.6 image installation path. It separates what is known from the DEX call graph from what would require native disassembly or a real image test.
+This is the next-stage analysis of the VPhoneOS 5.2.6 image installation path. It separates the verified DEX/JNI argument flow from the still-unknown image archive and boot contract.
 
 The supplied `.apks` set has been re-opened. The ARM64 split contains `libVPhoneGaGaLib.so` (SHA-256 `04ae57b3f4cff463a90fc705a74eafcd5d9022b433e4d7dc67c4e405fb33f9ef`). Its JNI entry points were disassembled. The native registration flow can now be described at the argument level, but the actual image/archive format is still not decoded.
 
@@ -23,14 +23,14 @@ This is the normal bundled-image path. It is not the backup restore path and is 
 
 The native library exposes `RomManager.registerInfo` at `0x6a4230` (720 bytes) and `RomManager.notifyExtractRom` at `0x6a4500` (224 bytes) in this exact library build, in addition to the native ROM metadata and engine functions documented in `NATIVE_ENGINE_FINDINGS.md`. These addresses are build-specific navigation details, not patch offsets.
 
-The earlier symbol inspection identified candidate code locations in the ARM64 `libVPhoneGaGaLib.so`:
+The disassembly confirms the following function boundaries in the exact ARM64 library:
 
-| JNI entry point | Previously observed address | What can be concluded |
+| JNI entry point | Address / size | Verified role |
 |---|---:|---|
-| `RomManager.registerInfo` | `0x6a4230` | Native registration hook exists; its argument semantics and side effects are not established here |
-| `RomManager.notifyExtractRom` | `0x6a4500` | Native extraction notification hook exists; its full behavior is not established here |
+| `RomManager.registerInfo` | `0x6a4230` / 720 bytes | Receives the current guest config, app `AssetManager`, package/resource paths, version information, app directories, and instance/backup metadata |
+| `RomManager.notifyExtractRom` | `0x6a4500` / 224 bytes | Receives a success flag and extraction callback, then forwards completion into the native engine |
 
-Addresses are build-specific and must not be reused as patch offsets. They are only useful navigation hints when examining the exact same library build.
+Addresses are build-specific and must not be reused as patch offsets.
 
 Although the JNI argument flow is now visible, it is still not possible to responsibly infer:
 - The exact archive header, compression, or filesystem format.
@@ -57,13 +57,12 @@ Therefore the project must not claim LineageOS 22.2 support until a supported co
 
 The next reverse-engineering pass should:
 
-1. The exact library has been extracted and hashed; repeat this for any newer app version before comparing native changes.
-2. The JNI symbol addresses have been confirmed from the exact binary.
-3. The two JNI functions have been disassembled. Their internal helper routines still need full semantic analysis.
-4. The DEX implementation of `RomManager.extractRom` has been traced far enough to recover the JNI argument order and app/config values; the callback/error behavior needs deeper tracing.
-5. Cross-reference native string references for archive extensions, metadata filenames, partition labels, boot image names, and error codes.
-6. Compare a legally obtained VPhoneOS guest image's archive listing and metadata against the extracted path contract.
-7. Only after the contract is known, evaluate whether a separate importer can safely transform a compatible custom ROM into that format.
+1. Repeat the native library hash and JNI comparison for any newer VPhoneOS build.
+2. Fully analyze the internal helper routines called by `registerInfo` and `notifyExtractRom`.
+3. Trace the extraction callback/error behavior and all app-side arguments into the native registration structure.
+4. Cross-reference native string references for archive extensions, metadata filenames, partition labels, boot image names, and error codes.
+5. Compare a legally obtained VPhoneOS guest image's archive listing and metadata against the extracted path contract.
+6. Only after the contract is known, evaluate whether a separate importer can safely transform a compatible custom ROM into that format.
 
 All conclusions must be tied to the binary and image hashes. If the exact input image or library is unavailable, mark the result as unresolved rather than guessing.
 
