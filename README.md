@@ -15,7 +15,7 @@ Independent experimental patches and compatibility research for VPhoneOS. This p
 
 The vendor's current guide lists Android 15, 12, 10, and 7. Android 15/12/10 offer 64-bit or Mixed app architecture; Android 7 offers 32-bit, Mixed, or 64-bit. Mixed is the documented option for compatible 32-bit and 64-bit apps. Premium requirements apply to several choices. See [the official support matrix](docs/OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 
-Android 16/17 are not listed as guest OS options in the official guide reviewed on 2026-11-29. Do not add fake selector entries or force capability flags.
+Android 16/17 are not listed as VPhoneOS guest OS options in the vendor guide updated 2026-11-16. Android 16 and 17 GSIs do exist for developer testing, but those are not VPhoneOS guest images and do not establish engine compatibility. Do not add fake selector entries or force capability flags.
 
 ## Important limitations
 
@@ -25,7 +25,7 @@ Custom ROM import is an investigation target, not a claim of current support. RO
 
 ## Development
 
-The `dev` branch contains Morphe build configuration and the first patch source, `RemoveNonEssentialPromotions.kt`. It targets the soft-promotion feed in VPhoneOS 5.2.6 only. The patch is intended to suppress non-rewarded promotional content; it does not modify rewarded-ad, VIP, purchase, or guest-access checks. GitHub Actions successfully built the `.mpp` bundle (run [#46566294388](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46566294388)); device behavior is not yet tested.
+The `dev` branch contains a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters the VIA browser and app-market promo tiles, plus the VIP upsell tile only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. Settings, import/export, camera, Play Store, help, rewarded ads, VIP entitlements, purchases, and guest-access checks are not altered. The patch bundle builds successfully in [GitHub Actions run #46569447450](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569447450); on-device behavior is not yet tested.
 
 See:
 - [Latest APK re-analysis](docs/REANALYSIS_2026-11-30.md)
@@ -48,7 +48,7 @@ See:
 | Per-OS ARM32/ARM64 capability validation | Vendor documents Mixed mode for listed OS versions; device/app tests pending |
 | External ROM import and validation | Research only; no generic importer found |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
-| Non-essential ad/promo UI cleanup | Initial soft-promotion feed patch source committed; build/runtime verification pending |
+| Non-essential ad/promo UI cleanup | Version-pinned promo-rule filter builds in CI; on-device behavior pending |
 | Morphe .mpp bundle and CI release | `.mpp` generated successfully in CI; no device-tested release yet |
 
 ## Safety and integrity
