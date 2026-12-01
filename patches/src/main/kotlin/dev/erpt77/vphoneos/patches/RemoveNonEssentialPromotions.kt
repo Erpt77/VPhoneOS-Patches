@@ -29,10 +29,66 @@ private object SoftPromotionRulesFingerprint : Fingerprint(
     )
 )
 
+/**
+ * These three methods only display launch/splash/interstitial placements.
+ * Their call sites do not wait for an ad-close callback before continuing.
+ */
+private object LauncherAdDisplayFingerprint : Fingerprint(
+    definingClass = "Lcom/vphonegaga/titan/ads/ADHelper;",
+    name = "showLauncherAd",
+    isStatic = false,
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;"),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/vphonegaga/titan/ads/MobileAdsHelper;",
+            name = "showInterstitialAd",
+            parameters = listOf("Landroid/app/Activity;", "Ljava/lang/String;"),
+            returnType = "V"
+        )
+    )
+)
+
+private object SplashAdDisplayFingerprint : Fingerprint(
+    definingClass = "Lcom/vphonegaga/titan/ads/ADHelper;",
+    name = "showSplashAd",
+    isStatic = false,
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;", "Landroid/view/ViewGroup;"),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/vphonegaga/titan/ads/MobileAdsHelper;",
+            name = "showInterstitialAd",
+            parameters = listOf("Landroid/app/Activity;", "Ljava/lang/String;"),
+            returnType = "V"
+        )
+    )
+)
+
+private object StartAdDisplayFingerprint : Fingerprint(
+    definingClass = "Lcom/vphonegaga/titan/ads/ADHelper;",
+    name = "showStartAd",
+    isStatic = false,
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;", "Landroid/view/ViewGroup;"),
+    filters = listOf(
+        methodCall(
+            definingClass = "Lcom/vphonegaga/titan/ads/MobileAdsHelper;",
+            name = "showSplashAd",
+            parameters = listOf(
+                "Landroid/app/Activity;",
+                "Landroid/view/ViewGroup;",
+                "Ljava/lang/String;"
+            ),
+            returnType = "V"
+        )
+    )
+)
+
 @Suppress("unused")
 val removeNonEssentialPromotions = patch(
     name = "Remove non-essential promotions",
-    description = "Hides VIA browser and app-market promotions plus the VIP upsell tile. Account/profile, settings, import/export, camera, Play Store, help, rewarded ads, VIP entitlements, and purchases remain untouched.",
+    description = "Hides VIA/app-market/VIP promo tiles and non-rewarded launch/splash ad displays. Rewarded-ad callbacks, account/profile, settings, import/export, camera, Play Store, help, VIP entitlements, and purchases remain untouched.",
     default = true
 ) {
     compatibleWith(
@@ -103,5 +159,11 @@ val removeNonEssentialPromotions = patch(
             """.trimIndent()
             method.addInstructions(index, filterPromotions)
         }
+
+        // These are fire-and-forget presentation methods. Their callers
+        // continue independently; rewarded callback paths are not modified.
+        LauncherAdDisplayFingerprint.method.addInstructions(0, "return-void")
+        SplashAdDisplayFingerprint.method.addInstructions(0, "return-void")
+        StartAdDisplayFingerprint.method.addInstructions(0, "return-void")
     }
 }
