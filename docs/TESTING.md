@@ -39,7 +39,9 @@ The reproducible build command is:
 ./gradlew --no-daemon buildAndroid
 \`\`\`
 
-GitHub Actions uses the checked-in Gradle wrapper and uploads the generated MPP plus diagnostics. A successful build validates compilation and packaging, not runtime behavior.
+GitHub Actions uses the checked-in Gradle wrapper and uploads the generated MPP plus diagnostics. The final patch build passed in [run #46570962276](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46570962276); source invariants passed in [run #46571023246](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46571023246). A successful build validates compilation and packaging, not runtime behavior.
+
+The generated MPP SHA-256 is `ac3c1cf9843544e7ca4bd61f4730d7ab2078c21daee7a5e65df3ee88b9779ed7`.
 
 ## Runtime verification still required
 
