@@ -42,15 +42,16 @@ The readable base APK's DEX files have been inspected at class-data and instruct
 
 String-pool hits do not reveal complete method bodies or prove what a particular code path does. The soft-promotion fingerprint is now based on the inspected method body and has a static uniqueness/register-layout check. Other patch targets still require full analysis before fingerprints are written.
 
-## Required reverse-engineering work
+## Remaining reverse-engineering work
 
-1. Re-open the exact supplied APK/split and record signing-certificate digest and hashes for every installed split.
-2. Verify the native `registerInfo` and `notifyExtractRom` function bodies against the exact library hash.
-3. Fully decompile all nine DEX files and map guest image discovery, download, import, install, boot, and ABI selection.
-4. Determine whether guest images are downloaded separately and identify their manifests and integrity checks.
-5. Trace guest kernel/userspace ABI configuration for every offered OS version.
-6. Locate ad-related UI entry points and distinguish ordinary promotional placements from rewarded-ad gates and subscription entitlements.
-7. Build a version-specific Morphe patch only after stable fingerprints and safe hook points are verified.
+- [x] Re-open the supplied APK/split and record package/version, split hashes, and main signing-certificate digest.
+- [x] Disassemble the native `registerInfo` and `notifyExtractRom` JNI boundaries from the exact library hash.
+- [x] Inspect the soft-promotion rule-selection method and distinguish its promotional entries from retained shortcuts and entitlement logic.
+- [x] Build a version-specific Morphe patch and static fingerprint/rule verifier.
+- [ ] Finish DEX control-flow analysis for ROM selection, clone, instance startup, backup restore, and guest-side import.
+- [ ] Identify the guest-image manifest, asset-pack delivery, integrity checks, and full native archive/boot contract.
+- [ ] Verify Android 15 Mixed mode and ARM32/ARM64 app execution in an actual guest on a test device.
+- [ ] Apply the MPP to a disposable installation and test launch, guest boot, promo visibility, and rollback.
 
 ## Custom ROM import requirements
 
