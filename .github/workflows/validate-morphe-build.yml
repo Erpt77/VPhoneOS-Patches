@@ -1,4 +1,4 @@
-name: Validate Morphe build scaffold
+name: Validate Morphe patch build
 
 on:
   push:
@@ -26,14 +26,12 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.9.1"
 
       - name: Validate Morphe Android patch build
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gradle --no-daemon buildAndroid
+        run: ./gradlew --no-daemon buildAndroid
 
       - name: Preserve build diagnostics
         if: always()
