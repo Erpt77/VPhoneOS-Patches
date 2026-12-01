@@ -14,16 +14,16 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 - Older candidate: VPhoneOS 4.13.2 (version code 5672), listed by a third-party archive as both arm64-v8a and armeabi-v7a variants. This is a lead only; the XAPK has not been downloaded or verified in this environment. Do not create a patch fingerprint for it from listing metadata alone.
 - The valid 5.2.6 split APK set is available and has been re-opened. Base APK and ARM64 split hashes and the main signing-certificate digest are recorded in `DEX_STATIC_FINDINGS.md` and `TECHNICAL_STATUS.md`. The separate `com.vphoneos.titan_arm64_5.2.6.apk` upload is not a readable APK/ZIP and is not used.
 
-## What must be resolved before bytecode edits
+## Remaining work after the first patch
 
-1. Obtain a reliable, fully decompilable copy of a complete installed VPhoneOS split APK set (5.2.6 preferred; 4.13.2 is a fallback candidate).
-2. Re-run APK certificate and SHA-256 verification against the actual bytes.
-3. Finish DEX decompilation and inspect method bodies/signatures for `RomManager.extractRom`, `cloneRom`, `SettingRomActivity.popSelectRomDialog`, ad placement methods, and instance start/import paths.
-4. The exact native library has been re-opened and the `registerInfo` / `notifyExtractRom` argument roles disassembled. The image container and boot contract remain unknown; the observed path is app/asset-context registration, not a generic ROM importer.
-5. Determine which features are app UI/configuration versus native guest-engine functionality.
-6. A narrowly scoped Morphe fingerprint is implemented for the 5.2.6 soft-promotion rule method; a static verifier checks uniqueness and register layout.
-7. GitHub Actions has successfully compiled an MPP for the patch source. The latest narrower promo-filter revision is under CI validation.
-8. Apply the resulting MPP to a disposable VPhoneOS installation and test install, launch, guest creation, boot, and rollback on-device. This remains blocked on access to a test device/runtime.
+[x] Re-open the complete 5.2.6 split APK set and verify package/version, hashes, and signer certificate.
+[x] Re-open and disassemble the native `registerInfo` / `notifyExtractRom` boundaries; record the app/config argument flow.
+[x] Inspect the soft-promotion rule method, its three return paths, and channel-specific rule IDs.
+[x] Implement a version-pinned Morphe fingerprint and a static verifier for uniqueness, register layout, and bundled ad-rule labels.
+[x] Build the `.mpp` using the checked-in Gradle wrapper in GitHub Actions.
+[ ] Finish DEX analysis for ROM selection, clone, instance startup, and import paths.
+[ ] Recover a legally usable VPhoneOS guest image and decode the complete archive/boot contract.
+[ ] Apply the `.mpp` to a disposable VPhoneOS installation and test install, launch, guest creation, boot, promo visibility, and rollback. This requires an Android runtime/device, which is not available in this workspace.
 
 ## Feature feasibility
 
@@ -46,4 +46,4 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 
 ## Morphe integration
 
-The repository uses the official Morphe Gradle plugin and the upstream template's Gradle wrapper. GitHub Actions runs `./gradlew --no-daemon buildAndroid` and successfully generated an MPP containing the compiled patch classes. This validates compilation and packaging, not application to a target APK or runtime behavior.
+The repository uses the official Morphe Gradle plugin and the upstream template's Gradle wrapper. GitHub Actions run [#46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071) ran `./gradlew --no-daemon buildAndroid` successfully and generated an MPP containing the compiled patch classes. The MPP ZIP integrity check passed. This validates compilation and packaging, not application to a target APK or runtime behavior.
