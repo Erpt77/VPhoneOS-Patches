@@ -7,6 +7,7 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 /**
  * Matches the final soft-promotion rule selection method. The rule list is
@@ -51,31 +52,35 @@ val removeNonEssentialPromotions = patch(
 
     execute {
         val method = SoftPromotionRulesFingerprint.method
-        val returnObjectIndices = method.implementation!!.instructions
+        val returnObjectPaths = method.implementation!!.instructions
             .mapIndexedNotNull { index, instruction ->
-                index.takeIf { instruction.opcode.name == "RETURN_OBJECT" }
+                if (instruction.opcode.name != "RETURN_OBJECT") {
+                    null
+                } else {
+                    index to (instruction as OneRegisterInstruction).registerA
+                }
             }
 
-        if (returnObjectIndices.size != 3) {
+        if (returnObjectPaths.size != 3) {
             throw IllegalStateException(
                 "Unexpected VPhoneOS soft-promotion rule method layout: " +
-                    "expected 3 return-object paths, found ${returnObjectIndices.size}"
+                    "expected 3 return-object paths, found \${returnObjectPaths.size}"
             )
         }
 
-        // v0 contains the selected SparseArray and v1 is a free local register
-        // in the verified 5.2.6 method (registers_size=3, ins_size=1).
+        // v1 is a free local register in the verified 5.2.6 method
+        // (registers_size=3, ins_size=1). The SparseArray result is v0 or v2
+        // depending on the locale branch, so preserve each return's register.
         // Remove only promotional rule IDs. Core shortcuts are retained.
-        val filterPromotions = """
-            const/16 v1, 0x9
-            invoke-virtual {v0, v1}, Landroid/util/SparseArray;->remove(I)V
-            const/16 v1, 0xb
-            invoke-virtual {v0, v1}, Landroid/util/SparseArray;->remove(I)V
-            const/16 v1, 0xe
-            invoke-virtual {v0, v1}, Landroid/util/SparseArray;->remove(I)V
-        """.trimIndent()
-
-        returnObjectIndices.asReversed().forEach { index ->
+        returnObjectPaths.asReversed().forEach { (index, arrayRegister) ->
+            val filterPromotions = """
+                const/16 v1, 0x9
+                invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
+                const/16 v1, 0xb
+                invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
+                const/16 v1, 0xe
+                invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
+            """.trimIndent()
             method.addInstructions(index, filterPromotions)
         }
     }
