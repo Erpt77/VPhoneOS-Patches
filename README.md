@@ -25,12 +25,11 @@ Custom ROM import is an investigation target, not a claim of current support. RO
 
 ## Development
 
-The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters the VIA browser and app-market promo tiles, plus the VIP upsell tile only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. Settings, import/export, camera, Play Store, help, rewarded ads, VIP entitlements, purchases, and guest-access checks are not altered. The patch bundle builds successfully in [GitHub Actions run #46569447450](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569447450); on-device behavior is not yet tested.
+The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters the VIA browser and app-market promo tiles, plus the VIP upsell tile only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. Settings, import/export, camera, Play Store, help, rewarded ads, VIP entitlements, purchases, and guest-access checks are not altered. The patch bundle builds successfully with the checked-in wrapper in [GitHub Actions run #46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071); on-device behavior is not yet tested.
 
 See:
 - [Android 16/17 and custom ROM feasibility](docs/ANDROID_16_17_AND_CUSTOM_ROM.md)
 - [Latest APK re-analysis](docs/REANALYSIS_2026-11-30.md)
-- [Android 16/17 and custom ROM feasibility](docs/ANDROID_16_17_AND_CUSTOM_ROM.md)
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
