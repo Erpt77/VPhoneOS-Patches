@@ -46,4 +46,4 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 
 ## Morphe integration
 
-The repository uses the official Morphe Gradle plugin and a GitHub Actions workflow that runs `buildAndroid`. CI generated an MPP containing the compiled patch classes. This validates compilation and packaging, not application to a target APK or runtime behavior.
+The repository uses the official Morphe Gradle plugin and the upstream template's Gradle wrapper. GitHub Actions runs `./gradlew --no-daemon buildAndroid` and successfully generated an MPP containing the compiled patch classes. This validates compilation and packaging, not application to a target APK or runtime behavior.
