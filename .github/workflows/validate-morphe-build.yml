@@ -18,6 +18,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Verify patch source invariants
+        run: |
+          python3 -m py_compile tools/verify_vphoneos_apks.py tools/verify_patch_source.py
+          python3 tools/verify_patch_source.py
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
