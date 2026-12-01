@@ -25,6 +25,8 @@ Custom ROM import is an investigation target, not a claim of current support. RO
 
 ## Development
 
+A [draft pull request to main](https://github.com/Erpt77/VPhoneOS-Patches/pull/1) is open for review; it is intentionally not merged pending device testing.
+
 Build the MPP with `./gradlew --no-daemon buildAndroid`. Run `python3 tools/verify_patch_source.py` for source invariants and `python3 tools/verify_vphoneos_apks.py /path/to/your-vphoneos.apks` against the exact 5.2.6 backup. See [the testing checklist](docs/TESTING.md).
 
 The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters the VIA browser and app-market promo tiles, plus the VIP upsell tile only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. It also disables the three fire-and-forget launch/splash ad display methods. Settings, import/export, camera, Play Store, help, the separate rewarded-ad callback path, VIP entitlements, purchases, and guest-access checks are not altered. The patch bundle builds successfully with the checked-in wrapper in [GitHub Actions run #46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071); on-device behavior is not yet tested.
