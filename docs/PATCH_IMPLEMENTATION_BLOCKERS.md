@@ -46,4 +46,4 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 
 ## Morphe integration
 
-The repository uses the official Morphe Gradle plugin and the upstream template's Gradle wrapper. GitHub Actions run [#46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071) ran `./gradlew --no-daemon buildAndroid` successfully and generated an MPP containing the compiled patch classes. The MPP ZIP integrity check passed. This validates compilation and packaging, not application to a target APK or runtime behavior.
+The repository uses the official Morphe Gradle plugin and the upstream template's Gradle wrapper. GitHub Actions run [#46570962276](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46570962276) ran `./gradlew --no-daemon buildAndroid` successfully and generated an MPP containing the compiled patch classes. Source safety checks and Python syntax checks passed in [run #46571023246](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46571023246). The MPP ZIP integrity check passed. This validates compilation and packaging, not application to a target APK or runtime behavior.
