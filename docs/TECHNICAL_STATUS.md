@@ -8,6 +8,7 @@
 - Base package file: `base.apk`, containing nine DEX files.
 - Valid ABI split: `split_config.arm64_v8a.apk`, containing 33 arm64-v8a native libraries.
 - The base APK contains no native libraries; inspect it together with its ABI split.
+- Main VPhoneOS signer certificate SHA-256: `2ee11941991d1978cbfb27be9cb5d50fd88c37ca229219c5830f52ccb56a5ddd` (same certificate in the base and ARM64 split).
 
 ## Official guest OS support (current vendor guide)
 
@@ -33,13 +34,13 @@ The packaged user-kernel components show that both ELF32/ARM and ELF64/AArch64 c
 
 The DEX call-graph investigation traced the high-level bundled-image flow through asset-pack resolution, `RomManager.extractRom(ExtractRomCallback)`, native `registerInfo(...)`, extraction work, and completion notification. This is documented in [Guest image registration](GUEST_IMAGE_REGISTRATION.md).
 
-The native function bodies and exact archive contract are not currently re-verified. The earlier analysis recorded candidate symbol addresses for `registerInfo` and `notifyExtractRom`, but those addresses are build-specific navigation hints, not stable patch offsets. The reattached split APK set has now been re-opened and inspected; the separate `com.vphoneos.titan_arm64_5.2.6.apk` file is not a readable APK/ZIP in this session. No responsible claim can yet be made about archive headers, partition names, boot images, or native argument semantics. Those details remain blockers for a custom-ROM importer.
+The native registration and extraction-notification functions have now been re-opened and disassembled from the supplied ARM64 split. `libVPhoneGaGaLib.so` SHA-256 is `04ae57b3f4cff463a90fc705a74eafcd5d9022b433e4d7dc67c4e405fb33f9ef`. `RomManager.extractRom(ExtractRomCallback)` calls `registerInfo` with the app's AssetManager, package/resource paths, app version, internal/external directories, native library directory, and the current VPhoneConfig fields (`mRomVersion`, `mIs64bit`, `mIs64bitOnly`, `mInstanceId`, `mSnapshotInstanceId`, `mBackupFilePath`). `notifyExtractRom` receives a success flag and callback, not a caller-supplied ROM path. This confirms the observed native path is app/asset-context registration for VPhoneOS-managed images, not a generic custom-ROM import API. The separate `com.vphoneos.titan_arm64_5.2.6.apk` file is not a readable APK/ZIP and is not used as evidence.
 
 ## Initial DEX reconnaissance
 
-The readable base APK's DEX files have now been inspected at class-data and instruction level for the soft-promotion subsystem. `AdsModule.startWork()V` starts the `VPhoneInstance.requestAdsData(IAdsDataCallback)` feed and schedules the async task that calls `AdsModule.update()V`. A version-pinned Morphe patch source now short-circuits this feed. It is intended to remove soft promotions only; runtime behavior and the absence of collateral UI effects still require testing. See [the re-analysis report](REANALYSIS_2026-11-30.md).
+The readable base APK's DEX files have been inspected at class-data and instruction level for the soft-promotion subsystem. The patch now targets `AdsModule$AdsXmlData.getSoftAdsRuleInfoArrayOrDefault()SparseArray`, not the broader loader. It removes rule IDs 9 (VIA browser) and 11 (app market), and removes ID 14 only when its title is `VIP` or `会员`; the alternate-channel `我的` profile shortcut is retained. It leaves Settings, Import&Export, Camera, Play Store, Help, rewarded-ad helpers, and entitlement logic untouched. The static verifier confirms the fingerprint's single call filter, three return paths, and register layout. Device behavior remains untested. See [the re-analysis report](REANALYSIS_2026-11-30.md).
 
-String-pool hits do not reveal complete method bodies or prove what a particular code path does. No patch fingerprint should be written until those methods are decompiled and analyzed.
+String-pool hits do not reveal complete method bodies or prove what a particular code path does. The soft-promotion fingerprint is now based on the inspected method body and has a static uniqueness/register-layout check. Other patch targets still require full analysis before fingerprints are written.
 
 ## Required reverse-engineering work
 
@@ -59,4 +60,4 @@ LineageOS 22.2 (Android 15) is an evaluation target only. A normal device-target
 
 ## Patch status
 
-The repository contains initial Morphe Gradle configuration and static research on the `dev` branch. An initial DEX patch source has been committed on `dev` to short-circuit the soft-promotion feed in VPhoneOS 5.2.6 (package `com.yoyo.snake.rush`, version code 6956). The Morphe `buildAndroid` task completed successfully on the patch commit and produced `patches-0.1.0.mpp` (GitHub Actions run [#46566294388](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46566294388)). The bundle passed ZIP integrity checks and contains the compiled patch classes. It has not yet been applied to a VPhoneOS installation or runtime-tested. No native method, VIP entitlement, rewarded-ad requirement, guest OS, or ROM has been modified or tested.
+The repository contains the Morphe patch and a static APK fingerprint verifier on `dev`. The latest `buildAndroid` run [#46569447450](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569447450) is being used to validate the conditional promo-rule filter. The prior broad loader short-circuit has been replaced with a narrower filter. No native method, VIP entitlement, rewarded-ad requirement, guest OS, or ROM has been modified. The bundle still requires on-device installation and behavior testing.
