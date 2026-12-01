@@ -10,6 +10,7 @@ import json
 import struct
 import sys
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 TARGET_CLASS = "Lcom/vphonegaga/titan/module/ads/AdsModule$AdsXmlData;"
@@ -145,6 +146,32 @@ def verify(apks_path: Path) -> dict:
         if "base.apk" not in apks.namelist():
             raise ValueError("APKS container is missing base.apk")
         base = zipfile.ZipFile(__import__("io").BytesIO(apks.read("base.apk")))
+        if "assets/ads/ads.xml" not in base.namelist():
+            raise ValueError("Base APK is missing assets/ads/ads.xml")
+        ads_root = ET.fromstring(base.read("assets/ads/ads.xml"))
+        promo_titles_by_channel = {}
+        app_market_rule_seen = False
+        for channel in ads_root.findall("channel"):
+            channel_id = channel.get("id", "")
+            channel_key = channel_id + (":" + channel.get("language") if channel.get("language") else "")
+            rules = [node for soft in channel.findall("soft") for node in list(soft)]
+            by_id = {rule.get("id"): rule for rule in rules}
+            if "9" not in by_id or by_id["9"].get("apk_name") != "mark.via":
+                raise ValueError(f"Expected VIA promotional rule 9 for channel {channel_key}")
+            if "11" in by_id:
+                if by_id["11"].get("apk_name") != "com.vphonegaga.appmarket":
+                    raise ValueError(f"Unexpected app-market rule 11 for channel {channel_key}")
+                app_market_rule_seen = True
+            vip_rule = by_id.get("14")
+            if vip_rule is None or vip_rule.get("apk_name") != "com.vphonegaga.tian":
+                raise ValueError(f"Expected membership/profile rule 14 for channel {channel_key}")
+            promo_titles_by_channel[channel_key] = vip_rule.get("title", "")
+        if not app_market_rule_seen:
+            raise ValueError("No app-market promotion rule 11 found in any channel")
+        if not any(title in ("VIP", "会员") for title in promo_titles_by_channel.values()):
+            raise ValueError("No VIP/membership title found for conditional ID 14 filtering")
+        if not any(title == "我的" for title in promo_titles_by_channel.values()):
+            raise ValueError("No profile-title variant found; verify ID 14 is preserved on alternate channels")
         dex_entries = sorted(n for n in base.namelist() if n.endswith(".dex"))
         if len(dex_entries) != 9:
             raise ValueError(f"Expected nine base DEX files; found {len(dex_entries)}")
@@ -192,7 +219,10 @@ def verify(apks_path: Path) -> dict:
             "registers_size": regs,
             "ins_size": ins,
             "filtered_soft_promotion_ids": list(PROMO_IDS),
-            "status": "PASS (static fingerprint and register-layout check only)",
+            "id_14_titles_by_channel": promo_titles_by_channel,
+            "id_14_filter_rule": "remove only when title is exactly VIP or 会员; preserve 我的 profile shortcut",
+            "preserved_shortcut_ids": [10, 12, 13, 15, 16],
+            "status": "PASS (static fingerprint, register-layout, and bundled ad-rule checks only)",
         }
 
 
