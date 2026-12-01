@@ -1,6 +1,6 @@
 # Official VPhoneOS guest-system support matrix
 
-**Research checked: 2026-11-29.** This file records the current vendor-published guest OS choices and access notes. It is not proof that every phone or app build exposes every option.
+**Research checked: 2026-11-30.** This file records the current vendor-published guest OS choices and access notes. It is not proof that every phone or app build exposes every option.
 
 Primary source: [VPhoneOS — Set up an Android 15 virtual machine](https://web.vphoneos.com/help/android/android-versions/) (official guide, updated 2026-11-16).
 
@@ -20,10 +20,10 @@ The vendor's download guide also says that available guest systems depend on the
 ## Consequences for this patch project
 
 1. **Android 15 is already an official guest option in current VPhoneOS documentation.** The patch must not present it as a new capability or duplicate the vendor's selector.
-2. **Android 16 and Android 17 are not listed as supported guest systems** in the official guide reviewed on 2026-11-29. Changing a selector or ROM ID in DEX would not supply system images or engine support.
+2. **Android 16 and Android 17 are not listed as supported VPhoneOS guest systems** in the vendor guide updated 2026-11-16. Google's GSI release page does list Android 16 and Android 17 developer images, but Google's own documentation describes GSIs as developer app-validation images for Treble-compliant devices. They are not VPhoneOS guest images and do not supply VPhoneOS's virtual kernel, boot contract, or asset-pack integration. See [Android GSI releases](https://developer.android.com/topic/generic-system-image/releases) and [GSI requirements](https://developer.android.com/topic/generic-system-image).
 3. **Mixed mode is the documented 32-bit + 64-bit option** for Android 15/12/10/7 where shown. This is a vendor-defined guest configuration, not evidence that all applications or every host phone can run both ABIs.
 4. The guide explicitly identifies Premium requirements. A third-party patch must not remove or bypass paid access, rewarded-ad requirements, or entitlement checks.
-5. The official setup path documents importing apps/files into an existing guest. It does not document arbitrary external guest-ROM ZIP installation.
+5. The official setup path documents importing Apps, Pictures, and Files into an existing guest. It does not document arbitrary external guest-ROM ZIP installation. The inspected `RomManager.extractRom` path registers VPhoneOS app assets and instance configuration rather than accepting a caller-selected ROM file; see [the native registration analysis](GUEST_IMAGE_REGISTRATION.md).
 
 ## Implementation direction
 
