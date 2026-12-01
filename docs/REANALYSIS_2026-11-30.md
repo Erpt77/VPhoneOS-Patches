@@ -69,6 +69,16 @@ Therefore, the Android 16 profile entries must not be interpreted as Android 16 
 
 The inspected app-side/native method inventory still shows backup/clone/extract paths, but no verified generic external-ROM importer. The backup-checking and registration paths cross native JNI boundaries. A standard LineageOS device ZIP or OTA package cannot be assumed to match VPhoneOS's virtual hardware, filesystem format, partition layout, kernel, or boot contract. Do not implement a generic import by renaming files or bypassing image validation. LineageOS 22.2 remains a compatibility investigation target, not a supported import format.
 
+## Additional launch-ad call-flow analysis
+
+The base DEX also contains a separate ad-SDK wrapper, `ADHelper`. Three methods are display-only entry points:
+
+- `showLauncherAd(Activity)` calls the MobileAds interstitial, AppLovin native, GDT interstitial, and device-specific TT full-screen display methods.
+- `showSplashAd(Activity, ViewGroup)` invokes the corresponding splash/interstitial/native display methods.
+- `showStartAd(Activity, ViewGroup)` invokes MobileAds, AppLovin, GDT, and TT splash display methods.
+
+The first two are called from `MyNativeActivity.onMyNativeActivityEvent` without an ad-close callback. `StartActivity$15.onADLoadResult` calls `showStartAd` and then posts the next `StartActivityEvent`; it does not wait for an ad-close callback before continuing. The patch therefore short-circuits only these three presentation methods. It does not change the ad SDK initialization/preload methods or the separate `HomePageActivity.onHomePageEvent` → `TTADHelper.showFullScreenVideoAD` / `IAdCallback` path, which is left untouched.
+
 ## Next safe implementation work
 
 1. Test the new Morphe fingerprint against the full nine-DEX APK and verify it matches exactly one method.
