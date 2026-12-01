@@ -4,7 +4,7 @@
 - [x] Record package ID, version code/name, and base/ABI split SHA-256 hashes for VPhoneOS 5.2.6.
 - [x] Record signing-certificate SHA-256 digest for base and ARM64 split.
 - [x] Add initial Morphe Gradle plugin, version catalog, and patch module build configuration on `dev`.
-- [ ] Add the Gradle wrapper launcher/JAR and verify `buildAndroid`.
+- [x] Add the Gradle wrapper launcher/JAR and verify `./gradlew buildAndroid` in GitHub Actions.
 - [x] Create a VPhoneOS 5.2.6 patch fingerprint with fail-closed compatibility and static uniqueness/register-layout verifier.
 - [x] Build an MPP in GitHub Actions; on-device application and behavior testing remain open.
 - [ ] Recover a clean complete APK set for an older release if a specific UI patch target proves easier to validate there.
