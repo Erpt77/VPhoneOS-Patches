@@ -32,7 +32,7 @@ private object SoftPromotionRulesFingerprint : Fingerprint(
 @Suppress("unused")
 val removeNonEssentialPromotions = patch(
     name = "Remove non-essential promotions",
-    description = "Hides the VIP upsell, VIA browser promotion, and app-market promotion tiles. Settings, import/export, camera, Play Store, help, rewarded ads, VIP entitlements, and purchases remain untouched.",
+    description = "Hides VIA browser and app-market promotions plus the VIP upsell tile. Account/profile, settings, import/export, camera, Play Store, help, rewarded ads, VIP entitlements, and purchases remain untouched.",
     default = true
 ) {
     compatibleWith(
@@ -61,25 +61,45 @@ val removeNonEssentialPromotions = patch(
                 }
             }
 
-        if (returnObjectPaths.size != 3) {
+        if (returnObjectPaths.size != 3 || returnObjectPaths.any { it.second != 2 }) {
             throw IllegalStateException(
                 "Unexpected VPhoneOS soft-promotion rule method layout: " +
-                    "expected 3 return-object paths, found \${returnObjectPaths.size}"
+                    "expected three return-object paths in v2"
             )
         }
 
-        // v1 is a free local register in the verified 5.2.6 method
-        // (registers_size=3, ins_size=1). The SparseArray result is v0 or v2
-        // depending on the locale branch, so preserve each return's register.
-        // Remove only promotional rule IDs. Core shortcuts are retained.
+        // registers_size=3 and ins_size=1 in the verified 5.2.6 target:
+        // v2 holds the returned SparseArray; v0/v1 are temporary registers.
+        // IDs 9 and 11 are consistently VIA and app-market promotions.
+        // ID 14 is removed only when its title is VIP/会员; on other store
+        // channels it is the user's profile entry ("我的") and is preserved.
         returnObjectPaths.asReversed().forEach { (index, arrayRegister) ->
+            val label = index.toString()
             val filterPromotions = """
                 const/16 v1, 0x9
                 invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
                 const/16 v1, 0xb
                 invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
+
+                const/16 v1, 0xe
+                invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;
+                move-result-object v0
+                check-cast v0, Lcom/vphonegaga/titan/module/ads/SoftAdsRuleInfo;
+                if-eqz v0, :after_vip_$label
+                invoke-virtual {v0}, Lcom/vphonegaga/titan/module/ads/SoftAdsRuleInfo;->getTitle()Ljava/lang/String;
+                move-result-object v0
+                const-string v1, "VIP"
+                invoke-static {v0, v1}, Landroid/text/TextUtils;->equals(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Z
+                move-result v1
+                if-nez v1, :remove_vip_$label
+                const-string v1, "会员"
+                invoke-static {v0, v1}, Landroid/text/TextUtils;->equals(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Z
+                move-result v1
+                if-eqz v1, :after_vip_$label
+                :remove_vip_$label
                 const/16 v1, 0xe
                 invoke-virtual {v$arrayRegister, v1}, Landroid/util/SparseArray;->remove(I)V
+                :after_vip_$label
             """.trimIndent()
             method.addInstructions(index, filterPromotions)
         }
