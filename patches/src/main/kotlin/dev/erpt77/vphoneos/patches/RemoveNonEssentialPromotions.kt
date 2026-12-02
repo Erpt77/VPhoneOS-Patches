@@ -8,7 +8,63 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import org.w3c.dom.Element
+import java.io.StringReader
+import java.io.StringWriter
+import javax.xml.XMLConstants
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.transform.OutputKeys
+import javax.xml.transform.TransformerFactory
+import javax.xml.transform.dom.DOMSource
+import javax.xml.transform.stream.StreamResult
+import org.xml.sax.InputSource
+
+/**
+ * Removes only known non-essential promotional entries from a bundled XML file.
+ * Entitlement, rewarded-ad and required app flows are not represented here.
+ */
+private fun removePromoRules(
+    xml: String,
+    containerTag: String,
+    shouldRemove: (Element) -> Boolean
+): String {
+    val factory = DocumentBuilderFactory.newInstance().apply {
+        setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        setFeature("http://xml.org/sax/features/external-general-entities", false)
+        setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
+        setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
+        isXIncludeAware = false
+        isExpandEntityReferences = false
+    }
+    val document = factory.newDocumentBuilder().parse(InputSource(StringReader(xml)))
+    val containers = document.getElementsByTagName(containerTag)
+
+    for (containerIndex in 0 until containers.length) {
+        val container = containers.item(containerIndex) as? Element ?: continue
+        for (childIndex in container.childNodes.length - 1 downTo 0) {
+            val child = container.childNodes.item(childIndex) as? Element ?: continue
+            if ((child.tagName == "rule" || child.tagName == "rule_ex") && shouldRemove(child)) {
+                container.removeChild(child)
+            }
+        }
+    }
+
+    val transformerFactory = TransformerFactory.newInstance().apply {
+        setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
+        setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "")
+    }
+    val transformer = transformerFactory.newTransformer().apply {
+        setOutputProperty(OutputKeys.ENCODING, "UTF-8")
+        setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no")
+        setOutputProperty(OutputKeys.INDENT, "yes")
+    }
+    return StringWriter().also { writer ->
+        transformer.transform(DOMSource(document), StreamResult(writer))
+    }.toString()
+}
 
 /**
  * Matches the final soft-promotion rule selection method. The rule list is
@@ -89,7 +145,7 @@ private object StartAdDisplayFingerprint : Fingerprint(
 @Suppress("unused")
 val removeNonEssentialPromotions = patch(
     name = "Remove non-essential promotions",
-    description = "Hides VIA/app-market/VIP promo tiles and non-rewarded launch/splash ad displays. Rewarded-ad callbacks, account/profile, settings, import/export, camera, Play Store, help, VIP entitlements, and purchases remain untouched.",
+    description = "Removes known third-party promo tiles and non-rewarded launch/splash ad displays. Rewarded-ad callbacks, account/profile, settings, import/export, camera, Play Store, help, VIP entitlements, and purchases remain untouched.",
     default = true
 ) {
     compatibleWith(
@@ -108,6 +164,25 @@ val removeNonEssentialPromotions = patch(
     )
 
     execute {
+        // Clean the bundled fallback promotion catalogue. The title check is
+        // channel-aware: ID 14 is an account/profile shortcut on some channels.
+        val adsXml = resourceFile("assets/ads/ads.xml")
+        adsXml.writeText(
+            removePromoRules(adsXml.readText(), "soft") { rule ->
+                val id = rule.getAttribute("id")
+                id == "9" || id == "11" ||
+                    (id == "14" && rule.getAttribute("title") in setOf("VIP", "会员"))
+            }
+        )
+
+        // The separate application-promotion list contains only the VIA entry.
+        val appAdsXml = resourceFile("assets/show_ads_application_list.xml")
+        appAdsXml.writeText(
+            removePromoRules(appAdsXml.readText(), "list") { rule ->
+                rule.getAttribute("packages").split(',').any { it.trim() == "mark.via" }
+            }
+        )
+
         val method = SoftPromotionRulesFingerprint.method
         val returnObjectPaths = method.implementation!!.instructions
             .mapIndexedNotNull { index, instruction ->
