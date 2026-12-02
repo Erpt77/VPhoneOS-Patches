@@ -16,6 +16,7 @@ The verifier checks:
 - Exactly one locale-helper call used by the Morphe fingerprint.
 - Three return-object paths, all in register \`v2\`, with the expected three-register / one-input method layout.
 - The bundled ad XML's VIA and app-market promotion IDs.
+- The separate show_ads_application_list.xml VIA rule.
 - The channel-specific ID 14 labels: remove only \`VIP\` / \`会员\`; preserve \`我的\` profile entries.
 - Exactly one expected SDK display call in each of the three launch/splash display methods.
 
@@ -29,7 +30,16 @@ Run:
 python3 tools/verify_patch_source.py
 \`\`\`
 
-GitHub Actions runs this check and Python syntax compilation before the Morphe build. It guards the version pin, expected fingerprints, selected rule IDs, conditional VIP-label check, and three display-only no-op edits. It also checks that the patch source does not target the known guest-start, VIP, or ad-callback gate methods.
+GitHub Actions runs this check and Python syntax compilation before the Morphe build. It guards the version pin, expected fingerprints, selected rule IDs, conditional VIP-label check, bundled XML resource edits, secure XML parser settings, fail-closed asset matching, and three display-only no-op edits. It also checks that the patch source does not target the known guest-start, VIP, or ad-callback gate methods.
+
+## Read-only ROM preflight inspector
+
+The external-ROM investigation includes a read-only archive inspector. Run it with:
+
+    python3 tools/inspect_android_rom.py /path/to/rom.zip
+    python3 tools/inspect_android_rom.py /path/to/rom.zip --json
+
+Its unit tests run in CI. The inspector checks archive paths, candidate partition filenames, sparse-image headers, boot-image magic, and selected filesystem signatures. It does not extract or install images and cannot prove VPhoneOS compatibility.
 
 ## Morphe build
 
@@ -56,4 +66,4 @@ No Android emulator or connected Android device is available in the build worksp
 7. The separate callback-driven full-screen ad path and all VIP/purchase/guest-access requirements remain unchanged.
 8. Existing guest data remains intact and rollback to the unpatched app works.
 
-Do not test on the only copy of a virtual machine or its data. No Android 16/17 guest image or external-ROM importer is included in this patch.
+Do not test on the only copy of a virtual machine or its data. No Android 16/17 guest image or external-ROM importer is included in this patch. The ROM preflight utility is not an importer.
