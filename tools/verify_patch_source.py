@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the patch source against broad or entitlement-related changes.
-
-This is a source-level invariant check. It does not prove runtime behavior.
-"""
+"""Guard the patch source against broad or entitlement-related changes."""
 from pathlib import Path
 import re
 import sys
@@ -25,6 +22,13 @@ required = [
     'TextUtils;->equals(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Z',
     'const-string v1, "VIP"',
     'const-string v1, "会员"',
+    'import app.morphe.patcher.patch.resourceFile',
+    'private fun removePromoRules(',
+    'resourceFile("assets/ads/ads.xml")',
+    'resourceFile("assets/show_ads_application_list.xml")',
+    'rule.getAttribute("packages").split',
+    'rule.getAttribute("title") in setOf("VIP", "会员")',
+    'setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)',
 ]
 missing = [item for item in required if item not in text]
 if missing:
@@ -43,9 +47,11 @@ for forbidden in (
     "onAdLoadResult",
     "onAdClosed",
     "HomePageActivity",
+    "setVip",
+    "isVip",
 ):
     if re.search(rf'(?m)^\s*(?:definingClass|name)\s*=\s*".*{re.escape(forbidden)}', text):
         raise SystemExit(f"FAIL: patch fingerprint unexpectedly targets {forbidden}")
 
-print("PASS: version pin, four narrow fingerprints, promo-only rule IDs, conditional VIP label, and three display-only ad suppressions")
+print("PASS: version pin, four narrow fingerprints, bundled promo XML filters, safe XML parser settings, conditional VIP-label handling, and three display-only ad suppressions")
 print("NOTE: runtime and rewarded-ad behavior still require on-device testing")
