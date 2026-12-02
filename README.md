@@ -29,7 +29,7 @@ A [draft pull request to main](https://github.com/Erpt77/VPhoneOS-Patches/pull/1
 
 Build the MPP with `./gradlew --no-daemon buildAndroid`. Run `python3 tools/verify_patch_source.py` for source invariants and `python3 tools/verify_vphoneos_apks.py /path/to/your-vphoneos.apks` against the exact 5.2.6 backup. See [the testing checklist](docs/TESTING.md).
 
-The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters known VIA/app-market promotions from both bundled XML assets and the DEX soft-rule fallback, and removes the VIP upsell only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. It also disables three fire-and-forget launch/splash ad display methods. Settings, import/export, camera, Play Store, help, the separate rewarded-ad callback path, VIP entitlements, purchases, and guest-access checks are not altered. A read-only Android ROM preflight tool has also been added to help inspect candidate archives without extracting or installing them. The patch bundle builds successfully with the checked-in wrapper in [GitHub Actions run #46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071); on-device behavior is not yet tested.
+The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters known VIA/app-market promotions from both bundled XML assets and the DEX soft-rule fallback, and removes the VIP upsell only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. It also disables three fire-and-forget launch/splash ad display methods. Settings, import/export, camera, Play Store, help, the separate rewarded-ad callback path, VIP entitlements, purchases, and guest-access checks are not altered. A read-only Android ROM preflight tool has also been added to help inspect candidate archives without extracting or installing them. The expanded patch bundle builds successfully with the checked-in wrapper in [GitHub Actions run #46791413553](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46791413553). The generated development MPP passed ZIP integrity checks; SHA-256: `118e1f1383f0d7996be413b67c831e6cde9ec29d9d825e383952d925e75c66de`. On-device behavior is not yet tested.
 
 See:
 - [Android 16/17 and custom ROM feasibility](docs/ANDROID_16_17_AND_CUSTOM_ROM.md)
@@ -56,7 +56,7 @@ See:
 | External ROM import and validation | Read-only archive preflight tool added; VPhoneOS image contract still unknown |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
 | Non-essential ad/promo UI cleanup | Bundled XML + DEX promo filters implemented; build/device verification pending |
-| Morphe .mpp bundle and CI release | `.mpp` generated successfully in CI; no device-tested release yet |
+| Morphe .mpp bundle and CI release | Expanded development `.mpp` generated in CI; no device-tested release yet |
 
 ## Safety and integrity
 
