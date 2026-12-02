@@ -29,7 +29,7 @@ A [draft pull request to main](https://github.com/Erpt77/VPhoneOS-Patches/pull/1
 
 Build the MPP with `./gradlew --no-daemon buildAndroid`. Run `python3 tools/verify_patch_source.py` for source invariants and `python3 tools/verify_vphoneos_apks.py /path/to/your-vphoneos.apks` against the exact 5.2.6 backup. See [the testing checklist](docs/TESTING.md).
 
-The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters the VIA browser and app-market promo tiles, plus the VIP upsell tile only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. It also disables the three fire-and-forget launch/splash ad display methods. Settings, import/export, camera, Play Store, help, the separate rewarded-ad callback path, VIP entitlements, purchases, and guest-access checks are not altered. The patch bundle builds successfully with the checked-in wrapper in [GitHub Actions run #46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071); on-device behavior is not yet tested.
+The `dev` branch contains the official-template Gradle wrapper and a version-pinned Morphe patch for VPhoneOS 5.2.6. It filters known VIA/app-market promotions from both bundled XML assets and the DEX soft-rule fallback, and removes the VIP upsell only when its label is `VIP` or `会员`; it preserves the `我的` account/profile entry on other distribution channels. It also disables three fire-and-forget launch/splash ad display methods. Settings, import/export, camera, Play Store, help, the separate rewarded-ad callback path, VIP entitlements, purchases, and guest-access checks are not altered. A read-only Android ROM preflight tool has also been added to help inspect candidate archives without extracting or installing them. The patch bundle builds successfully with the checked-in wrapper in [GitHub Actions run #46569956071](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46569956071); on-device behavior is not yet tested.
 
 See:
 - [Android 16/17 and custom ROM feasibility](docs/ANDROID_16_17_AND_CUSTOM_ROM.md)
@@ -38,6 +38,7 @@ See:
 - [APK static findings](docs/DEX_STATIC_FINDINGS.md)
 - [Technical status](docs/TECHNICAL_STATUS.md)
 - [Morphe API and VPhoneOS patch targets](docs/MORPHE_API_NOTES.md)
+- [External project references and implementation decisions](docs/REFERENCE_PROJECTS.md)
 - [Official guest OS support matrix](docs/OFFICIAL_GUEST_SUPPORT_MATRIX.md)
 - [Guest capability and ROM-selection trace](docs/GUEST_CAPABILITY_TRACE.md)
 - [Native engine findings](docs/NATIVE_ENGINE_FINDINGS.md)
@@ -52,9 +53,9 @@ See:
 | APK fingerprint and package/version identification | 5.2.6 package/version, split hashes, and signer certificate recorded |
 | Android 16/17 guest OS integration | Not documented as supported by vendor; requires future image/engine support |
 | Per-OS ARM32/ARM64 capability validation | Vendor documents Mixed mode for listed OS versions; device/app tests pending |
-| External ROM import and validation | Research only; no generic importer found |
+| External ROM import and validation | Read-only archive preflight tool added; VPhoneOS image contract still unknown |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
-| Non-essential ad/promo UI cleanup | Version-pinned promo-rule filter builds in CI; on-device behavior pending |
+| Non-essential ad/promo UI cleanup | Bundled XML + DEX promo filters implemented; build/device verification pending |
 | Morphe .mpp bundle and CI release | `.mpp` generated successfully in CI; no device-tested release yet |
 
 ## Safety and integrity
