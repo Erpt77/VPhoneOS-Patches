@@ -1,6 +1,6 @@
 # Patch implementation blockers
 
-This repository now contains a version-pinned soft-promotion patch source, a static APK fingerprint verifier, and a CI-generated MPP. The bundle is not yet device-tested or ready to claim as a stable release.
+This repository now contains a version-pinned Morphe patch that edits the bundled promotion XML assets and narrowly filters the DEX soft-rule fallback, plus a read-only Android ROM archive preflight tool. CI is being expanded to test the inspector and rebuild the MPP. The patch is not device-tested or ready to claim as a stable release.
 
 ## Newly confirmed vendor behavior
 
@@ -20,7 +20,9 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 [x] Re-open and disassemble the native `registerInfo` / `notifyExtractRom` boundaries; record the app/config argument flow.
 [x] Inspect the soft-promotion rule method, its three return paths, and channel-specific rule IDs.
 [x] Implement a version-pinned Morphe fingerprint and a static verifier for uniqueness, register layout, and bundled ad-rule labels.
-[x] Build the `.mpp` using the checked-in Gradle wrapper in GitHub Actions.
+[x] Build the initial `.mpp` using the checked-in Gradle wrapper in GitHub Actions.
+[x] Extend the patch to filter bundled VIA/app-market promo assets and add fail-closed XML parsing.
+[x] Add a read-only Android ROM archive preflight tool with path-safety and image-signature tests.
 [ ] Finish DEX analysis for ROM selection, clone, instance startup, and import paths.
 [ ] Recover a legally usable VPhoneOS guest image and decode the complete archive/boot contract.
 [ ] Apply the `.mpp` to a disposable VPhoneOS installation and test install, launch, guest creation, boot, promo visibility, and rollback. This requires an Android runtime/device, which is not available in this workspace.
@@ -33,7 +35,7 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 | ARM32 + ARM64 guest apps | Vendor documents Mixed mode for supported systems; host split contents alone do not prove per-guest support | Must test per OS/device |
 | External custom ROM import | No general-purpose ROM importer found; backup restore is VPhoneOS-specific | Requires native image contract and likely engine work |
 | LineageOS 22.2 / Android 15 | No proof that standard device-targeted builds match VPhoneOS virtual hardware | Evaluation only |
-| Remove non-essential promotional clutter | Soft-promotion rule selection and three fire-and-forget launch/splash ad display methods inspected; narrow filters build in CI | Source implemented; device verification pending |
+| Remove non-essential promotional clutter | Bundled XML asset filters, DEX soft-rule filter, and three fire-and-forget display-method hooks | New build and device verification pending |
 | Remove rewarded-ad or Premium gates | These are access/entitlement checks | Explicitly out of scope |
 
 ## Explicit non-goals
@@ -44,6 +46,6 @@ See [OFFICIAL_GUEST_SUPPORT_MATRIX.md](OFFICIAL_GUEST_SUPPORT_MATRIX.md).
 - No generic flash of physical-device ROM ZIPs into a virtual guest.
 - No patch release until a reproducible MPP build and test report exist.
 
-## Morphe integration
+## External project reuse\n\nThe implementation uses the upstream Morphe `resourceFile(...)` API for raw APK-entry edits, following its documented raw-resource behavior. Vectras VM and DroidVM were reviewed for validation-first import and explicit VM-backend design patterns. Their `.cvbi`, QEMU, and crosvm paths are not VPhoneOS-compatible and have not been copied. See [REFERENCE_PROJECTS.md](REFERENCE_PROJECTS.md). The new `tools/inspect_android_rom.py` only inspects archive metadata and standard image signatures; it does not install or convert a ROM.\n\n## Morphe integration
 
 The repository uses the official Morphe Gradle plugin and the upstream template's Gradle wrapper. GitHub Actions run [#46570962276](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46570962276) ran `./gradlew --no-daemon buildAndroid` successfully and generated an MPP containing the compiled patch classes. Source safety checks and Python syntax checks passed in [run #46571023246](https://github.com/Erpt77/VPhoneOS-Patches/actions/runs/46571023246). The MPP ZIP integrity check passed. This validates compilation and packaging, not application to a target APK or runtime behavior.
