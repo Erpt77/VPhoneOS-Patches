@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import struct
 import sys
 import zipfile
@@ -29,9 +28,9 @@ MAX_METADATA_BYTES = 2 * 1024 * 1024
 
 def safe_member_name(name: str) -> bool:
     """Reject absolute paths, traversal components, and Windows drive paths."""
-    if not name or "\x00" in name or name.startswith(("/", "\\\\")):
+    if not name or "\x00" in name or name.startswith(("/", "\\")):
         return False
-    normalized = name.replace("\\\\", "/")
+    normalized = name.replace("\\", "/")
     path = PurePosixPath(normalized)
     if path.is_absolute() or any(part in ("..", "") for part in path.parts):
         return False
@@ -69,9 +68,11 @@ def inspect_image(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> dict:
         if prefix.startswith(ANDROID_BOOT_MAGIC):
             result["format"] = "android_boot_image"
             if len(prefix) >= 44:
-                result["boot_header_version"] = struct.unpack_from("<I", prefix, 40)[0]
+                header_version = struct.unpack_from("<I", prefix, 40)[0]
+                result["boot_header_version"] = header_version
                 result["kernel_size_bytes"] = struct.unpack_from("<I", prefix, 8)[0]
-                result["ramdisk_size_bytes"] = struct.unpack_from("<I", prefix, 12)[0]
+                ramdisk_offset = 12 if header_version >= 3 else 16
+                result["ramdisk_size_bytes"] = struct.unpack_from("<I", prefix, ramdisk_offset)[0]
             return result
         sparse = inspect_sparse_header(stream)
         if sparse:
