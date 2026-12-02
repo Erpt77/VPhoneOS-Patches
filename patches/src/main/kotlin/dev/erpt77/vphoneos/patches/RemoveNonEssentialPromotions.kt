@@ -41,6 +41,7 @@ private fun removePromoRules(
     }
     val document = factory.newDocumentBuilder().parse(InputSource(StringReader(xml)))
     val containers = document.getElementsByTagName(containerTag)
+    var removedCount = 0
 
     for (containerIndex in 0 until containers.length) {
         val container = containers.item(containerIndex) as? Element ?: continue
@@ -48,9 +49,12 @@ private fun removePromoRules(
             val child = container.childNodes.item(childIndex) as? Element ?: continue
             if ((child.tagName == "rule" || child.tagName == "rule_ex") && shouldRemove(child)) {
                 container.removeChild(child)
+                removedCount++
             }
         }
     }
+
+    check(removedCount > 0) { "No matching promotional rules found in $containerTag; refusing a silent no-op" }
 
     val transformerFactory = TransformerFactory.newInstance().apply {
         setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")
