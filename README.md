@@ -43,6 +43,7 @@ See:
 - [Guest capability and ROM-selection trace](docs/GUEST_CAPABILITY_TRACE.md)
 - [Native engine findings](docs/NATIVE_ENGINE_FINDINGS.md)
 - [Guest image registration and extraction](docs/GUEST_IMAGE_REGISTRATION.md)
+- [Guest-image and backup-format research](docs/GUEST_IMAGE_FORMAT_RESEARCH.md)
 - [Implementation blockers](docs/PATCH_IMPLEMENTATION_BLOCKERS.md)
 - [Roadmap](docs/ROADMAP.md)
 
@@ -53,7 +54,7 @@ See:
 | APK fingerprint and package/version identification | 5.2.6 package/version, split hashes, and signer certificate recorded |
 | Android 16/17 guest OS integration | Not documented as supported by vendor; requires future image/engine support |
 | Per-OS ARM32/ARM64 capability validation | Vendor documents Mixed mode for listed OS versions; device/app tests pending |
-| External ROM import and validation | Read-only archive preflight tool added; VPhoneOS image contract still unknown |
+| External ROM import and validation | Read-only ROM/OTA inspection tools added; asset naming and backup/restore flow mapped from a decompiled client snapshot; native image contract still incomplete |
 | LineageOS 22.2 / Android 15 compatibility evaluation | Research only |
 | Non-essential ad/promo UI cleanup | Bundled XML + DEX promo filters implemented; build/device verification pending |
 | Morphe .mpp bundle and CI release | Expanded development `.mpp` generated in CI; no device-tested release yet |
