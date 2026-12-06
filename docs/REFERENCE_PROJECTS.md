@@ -73,3 +73,14 @@ This tool is a preflight report, not an importer. It cannot prove that a ROM boo
 ## Next engineering gate
 
 Before writing an actual custom-ROM import patch, the project still needs a legally usable VPhoneOS guest image and the complete archive/boot contract: manifest, partitions, filesystem formats, kernel/ramdisk expectations, device tree, integrity checks, and the exact native entry point that accepts a caller-supplied image. Until those are known, the correct behavior is to report incompatibility rather than create a fake import option.
+
+## Android OTA payload metadata
+
+A second read-only utility, `tools/inspect_ota_payload.py`, parses the standard `CrAU` payload header and the protobuf manifest in a standalone Android `payload.bin`. It reports partition names, declared target sizes, and operation-type counts, including legacy and newer manifest field layouts.
+
+Run it with:
+
+    python3 tools/inspect_ota_payload.py /path/to/payload.bin
+    python3 tools/inspect_ota_payload.py /path/to/payload.bin --json
+
+The parser is intentionally metadata-only. It does not apply delta operations or reconstruct images, and it cannot validate the VPhoneOS guest boot contract. A partition manifest helps identify what a ROM package contains, but it does not turn a physical-device OTA into a virtual-machine guest image.
