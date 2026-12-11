@@ -125,3 +125,18 @@ The internal routine at `0x68e7d8` constructs additional obfuscated constants, t
 - The visible body does not directly call a ZIP/7-Zip extraction function or a filesystem open/read API. That does not rule out work in the downstream internal routine, but it means the parser boundary alone is not proof of archive-content validation.
 
 This is evidence that `checkBackupFile` performs a VPhoneOS-specific textual/token validation step before delegating. It is not enough to identify the backup container format or prove that a generic Android ROM package is accepted. The exact grammar of the token and the downstream routine's behavior remain unresolved.
+
+
+## 9. Backup worker: filesystem checks and temporary-file cleanup
+
+A further pass over the worker called by `nativeBackupRom` at `0x68a5d8` shows several concrete filesystem operations in addition to its obfuscated path parsing:
+
+- It normalizes/parses constructed path text using delimiter searches and the same trailing-marker handling seen in the backup-file check helper.
+- It calls `access(path, F_OK)` on a constructed path to test whether an entry exists.
+- A later stage constructs a second path with a four-byte suffix written as the literal bytes `6b 6e 2e 6c` (ASCII `kn.l` in memory order), then calls `access(path, R_OK)`.
+- If the subsequent internal validation/helper calls succeed, the worker calls `unlink` on the temporary path and stores path/string state in an internal result structure. Failure paths branch to cleanup and release temporary string allocations.
+- The worker delegates important work to internal routines including `0x216aa8` and `0x205dec`. Their full semantics have not been established in this pass.
+
+These calls establish existence/readability checks and temporary-file cleanup. They do **not** identify the archive writer, prove the exact backup payload layout, or show that the worker accepts arbitrary Android ROM images. No direct ZIP/7-Zip extraction call was identified in the inspected worker body; the embedded archive-command strings remain unassigned to this call path.
+
+The next step is to trace the internal helpers at `0x216aa8` and `0x205dec` and map the worker's constructed path strings before assigning meanings to the temporary suffix or result structure.
