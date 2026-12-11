@@ -86,3 +86,29 @@ A custom-ROM importer therefore remains blocked until the native helper call gra
 ## Decision
 
 Do not add a ROM-import button or route arbitrary ROM files into the backup or boot-image APIs. The safe next step is further native call-graph recovery and a real image-format comparison. No Android 16/17 guest support or LineageOS compatibility is claimed by this analysis.
+
+
+## 6. Config-extraction helper: additional control-flow evidence
+
+The JNI wrapper at `0x6a5ca0` converts three Java string arguments, passes all three to the internal helper at `0x690754`, and returns the helper's low-bit boolean result. The wrapper also lazily initializes the shared native helper object before dispatch.
+
+The internal helper provides more concrete evidence about its setup phase:
+
+- It reads the first supplied string and passes it, together with the current `time()` value, to a bounded formatting routine.
+- The resulting path is checked for length and then passed to `mkdir(path, 0x1f8)`; `0x1f8` is octal `0770`.
+- A successful directory creation branches into a longer processing path. A failed creation follows a separate path that checks native/global state and eventually returns a boolean.
+- The processing path performs separator/marker searches on constructed path text and invokes additional internal helpers. The three Java strings are not interchangeable: the wrapper converts them separately and passes them in a fixed order.
+- This helper does not call a visible 7-Zip or ZIP extraction API in the disassembled body. The earlier embedded 7-Zip strings therefore remain unlinked to this operation.
+
+This narrows the interpretation: `extractConfigFromBackupFile` is not simply a direct archive-unpack wrapper. It establishes a time-derived working/output directory and then delegates further path/config processing to internal helpers. The exact directory naming format and the exact config members still require complete recovery of the obfuscated format string and downstream helper behavior.
+
+## 7. Remaining limits after this pass
+
+The helper's large obfuscated string blocks and downstream internal calls are not yet fully decoded. In particular, this pass does **not** establish:
+
+- the precise meaning of each of the three Java string parameters;
+- the exact files copied or extracted;
+- whether a backup archive is unpacked by this helper or by another worker;
+- a caller-supplied arbitrary-ROM import route.
+
+The next useful target is the validation path behind `checkBackupFile`, followed by the worker at `0x68a5d8`. Until those are traced, no custom-ROM installation path should be implemented against this API.
