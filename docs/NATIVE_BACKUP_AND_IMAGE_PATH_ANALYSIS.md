@@ -112,3 +112,16 @@ The helper's large obfuscated string blocks and downstream internal calls are no
 - a caller-supplied arbitrary-ROM import route.
 
 The next useful target is the validation path behind `checkBackupFile`, followed by the worker at `0x68a5d8`. Until those are traced, no custom-ROM installation path should be implemented against this API.
+
+
+## 8. Backup-file check: parser boundary and path-token handling
+
+The JNI wrapper at `0x6a5a4c` converts one Java string, initializes/reuses the same native helper object, and passes the UTF string to the internal routine at `0x68e7d8`. Its result is returned to Java as a boolean.
+
+The internal routine at `0x68e7d8` constructs additional obfuscated constants, then performs bounded string searches and parsing on the supplied text:
+
+- It searches for the character `A`, uses the first and last matching positions to split/trim the string, and scans backward over trailing `*` marker bytes.
+- It compares the resulting leading bytes against fixed 32-bit constants before passing the parsed segment and associated context to another internal routine at `0x1fec4c`.
+- The visible body does not directly call a ZIP/7-Zip extraction function or a filesystem open/read API. That does not rule out work in the downstream internal routine, but it means the parser boundary alone is not proof of archive-content validation.
+
+This is evidence that `checkBackupFile` performs a VPhoneOS-specific textual/token validation step before delegating. It is not enough to identify the backup container format or prove that a generic Android ROM package is accepted. The exact grammar of the token and the downstream routine's behavior remain unresolved.
