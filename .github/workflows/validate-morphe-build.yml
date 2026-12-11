@@ -1,0 +1,51 @@
+name: Validate Morphe patch build
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify patch source invariants
+        run: |
+          python3 -m py_compile tools/verify_vphoneos_apks.py tools/verify_patch_source.py tools/inspect_android_rom.py tools/test_inspect_android_rom.py tools/inspect_ota_payload.py tools/test_inspect_ota_payload.py
+          python3 tools/verify_patch_source.py
+          python3 -m unittest discover -s tools -p "test_*.py"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate Morphe Android patch build
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon buildAndroid
+
+      - name: Preserve build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morphe-build-diagnostics
+          path: |
+            patches/build/reports/**
+            patches/build/libs/*.mpp
+          if-no-files-found: ignore
+          retention-days: 7

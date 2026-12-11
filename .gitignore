@@ -1,0 +1,23 @@
+### Morphe
+morphe-signing.key
+
+### Gradle
+.gradle/
+**/build/
+!src/**/build/
+gradle-app.setting
+.gradletasknamecache
+/gradle.properties.local
+
+### IDE
+.idea/
+*.iml
+.vscode/
+local.properties
+
+### Android packages and local artifacts
+*.apk
+*.apks
+*.aab
+*.mpp
+*.jar
